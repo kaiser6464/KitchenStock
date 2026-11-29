@@ -1,8 +1,9 @@
 name: Android app
-# Builds the signed APK and publishes it as a GitHub Release when a tag like android-v1.0.0 is pushed.
+# Builds the signed APK and publishes it as a GitHub Release (tag android-vX.Y.Z) whenever android/version.txt changes on main.
 on:
   push:
-    tags: ['android-v*']
+    branches: [main]
+    paths: ['android/version.txt']
   workflow_dispatch:
     inputs:
       version:
@@ -19,7 +20,7 @@ jobs:
         id: v
         run: |
           V="${{ github.event.inputs.version }}"
-          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#android-v}"; fi
+          if [ -z "$V" ]; then V="$(tr -d '[:space:]' < android/version.txt)"; fi
           echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Bad version: $V"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
@@ -53,5 +54,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=${{ steps.v.outputs.version }}
-          gh release create "android-v$V" "KitchenStock-$V.apk" --title "Kitchen Stock $V" --notes-file android/release-notes.txt --latest || \
+          gh release create "android-v$V" "KitchenStock-$V.apk" --target "$GITHUB_SHA" --title "Kitchen Stock $V" --notes-file android/release-notes.txt --latest || \
           gh release upload "android-v$V" "KitchenStock-$V.apk" --clobber
