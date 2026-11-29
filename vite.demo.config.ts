@@ -9,7 +9,10 @@ export default defineConfig({
     { find: /^.*\/lib\/stock$/, replacement: d('./demo/stock.ts') },
     { find: /^.*\/auth\/AuthGate$/, replacement: d('./demo/AuthGate.tsx') },
     { find: /^.*\/lib\/identify$/, replacement: d('./demo/identify.ts') },
+    { find: /^(\.\.?\/)+(lib\/)?meals$/, replacement: d('./demo/meals.ts') },
+    { find: /^.*\/lib\/shopping$/, replacement: d('./demo/shopping.ts') },
+    { find: 'virtual:pwa-register/react', replacement: d('./src/test/mocks/pwa-register-react.ts') },
   ] },
-  define: { 'import.meta.env.VITE_SUPABASE_URL': '"http://localhost"', 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': '"x"' },
+  define: { __APP_VERSION__: '"1.3.0"', 'import.meta.env.VITE_SUPABASE_URL': '"http://localhost"', 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': '"x"' },
   build: { outDir: 'demo-dist' },
 });

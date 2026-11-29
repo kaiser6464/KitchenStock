@@ -10,6 +10,8 @@ const m = vi.hoisted(() => ({
   useAmount: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
 }));
 vi.mock('../lib/stock', () => m);
+const mealsMock = vi.hoisted(() => ({ getPlan: vi.fn().mockResolvedValue(null), setMeal: vi.fn(), listFavourites: vi.fn().mockResolvedValue([]), addFavourite: vi.fn(), removeFavourite: vi.fn() }));
+vi.mock('../lib/meals', async (orig) => ({ ...(await orig<typeof import('../lib/meals')>()), ...mealsMock }));
 const upload = vi.hoisted(() => vi.fn());
 vi.mock('../lib/photos', () => ({ resolvePhotoUrl: async () => null, uploadItemPhoto: upload }));
 
@@ -37,9 +39,9 @@ test('C1: Home without a today prop fetches once, not in a loop', async () => {
 
 test('C1: Plan without a today prop fetches once', async () => {
   render(<MemoryRouter><Plan /></MemoryRouter>);
-  await screen.findByText(/no plan yet/i);
+  await screen.findByRole('button', { name: /add dinner for phil/i });
   await act(() => new Promise((r) => setTimeout(r, 100)));
-  expect(m.currentMealPlan).toHaveBeenCalledTimes(1);
+  expect(mealsMock.getPlan).toHaveBeenCalledTimes(1);
 });
 
 test('I7: a failed load shows a retry message instead of Loading forever', async () => {

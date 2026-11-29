@@ -11,6 +11,7 @@ import ScanAdd from './pages/ScanAdd';
 import PhotoAdd from './pages/PhotoAdd';
 import ReceiptAdd from './pages/ReceiptAdd';
 import ShelfScan from './pages/ShelfScan';
+import Shopping from './pages/Shopping';
 import AddSheet from './components/AddSheet';
 import Icon from './components/Icon';
 import UpdatePrompts from './components/UpdatePrompts';
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/item/new" element={<ItemForm />} />
               <Route path="/item/:id" element={<ItemForm />} />
               <Route path="/plan" element={<Plan />} />
+              <Route path="/shop" element={<Shopping />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/stocktake" element={<StockTake />} />
               <Route path="/stocktake/:slug" element={<StockTake />} />
@@ -43,6 +45,7 @@ export default function App() {
             <NavLink to="/" end>{({ isActive }) => (<><span className="pill"><Icon name="home" filled={isActive} /></span><span>Home</span></>)}</NavLink>
             <NavLink to="/stock">{({ isActive }) => (<><span className="pill"><Icon name="kitchen" filled={isActive} /></span><span>Stock</span></>)}</NavLink>
             <NavLink to="/plan">{({ isActive }) => (<><span className="pill"><Icon name="restaurant_menu" filled={isActive} /></span><span>Plan</span></>)}</NavLink>
+            <NavLink to="/shop">{({ isActive }) => (<><span className="pill"><Icon name="shopping_cart" filled={isActive} /></span><span>Shop</span></>)}</NavLink>
             <NavLink to="/settings">{({ isActive }) => (<><span className="pill"><Icon name="settings" filled={isActive} /></span><span>Settings</span></>)}</NavLink>
           </nav>
         </div>

@@ -5,3 +5,4 @@ export const identifyReceipt = async () => ({ ok: true, items: [
   { name: 'Chopped Tomatoes', quantity: 4, unit: 'tin', expiry_date: null, expiry_kind: 'none', is_food: true, space: 'Tin Cupboard' },
   { name: 'Bag for life', quantity: 1, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: false, space: null },
 ] });
+export const identifyShelf = async () => ({ ok: false, reason: 'offline' });

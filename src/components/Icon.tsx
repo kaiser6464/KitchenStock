@@ -14,6 +14,12 @@ import download from '@material-symbols/svg-400/rounded/download.svg?raw';
 import nfcI from '@material-symbols/svg-400/rounded/nfc.svg?raw';
 import checkI from '@material-symbols/svg-400/rounded/check_circle.svg?raw';
 import errorI from '@material-symbols/svg-400/rounded/error.svg?raw';
+import starI from '@material-symbols/svg-400/rounded/star.svg?raw';
+import starFillI from '@material-symbols/svg-400/rounded/star-fill.svg?raw';
+import chevL from '@material-symbols/svg-400/rounded/chevron_left.svg?raw';
+import chevR from '@material-symbols/svg-400/rounded/chevron_right.svg?raw';
+import cartI from '@material-symbols/svg-400/rounded/shopping_cart.svg?raw';
+import cartFillI from '@material-symbols/svg-400/rounded/shopping_cart-fill.svg?raw';
 import grocery from '@material-symbols/svg-400/rounded/grocery.svg?raw';
 import homeFill from '@material-symbols/svg-400/rounded/home-fill.svg?raw';
 import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw';
@@ -50,6 +56,12 @@ const ICONS: Record<string, string> = {
   arrow_downward: arrowdownward,
   checklist: checklist,
   grocery: grocery,
+  star: starI,
+  'star-fill': starFillI,
+  chevron_left: chevL,
+  chevron_right: chevR,
+  shopping_cart: cartI,
+  'shopping_cart-fill': cartFillI,
   nfc: nfcI,
   check: checkI,
   error: errorI,

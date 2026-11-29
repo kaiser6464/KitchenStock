@@ -39,11 +39,16 @@ where i.status = 'in_stock' order by i.expiry_date nulls last;
 ```
 
 ## Writing the week's meal plan
-Phil: budget carnivore, ~1500 kcal/day incl. snacks, no fish, varied. Bethany: vegetarian weekday dinners, 20–30 min, no aubergine or tofu. Use soonest-expiring stock first; list gaps in `shopping_list`.
-```sql
-insert into kitchen.meal_plans (week_start, days, shopping_list, notes)
-values ('2026-11-30', '{"2026-11-30": {"phil": {"title": "Bacon & eggs", "uses": ["Streaky Bacon"]}, "bethany": {"title": "Paneer butter curry", "uses": ["Paneer", "Butter Chicken Sauce Kit"]}}}'::jsonb,
-        '["Eggs x12"]'::jsonb, 'Use the cream by Sat')
-on conflict (week_start) do update set days = excluded.days, shopping_list = excluded.shopping_list, notes = excluded.notes;
+Phil: budget carnivore, ~1400–1500 kcal/day incl. snacks, no fish, varied. Bethany: vegetarian weekday dinners, 20–40 min, no aubergine or tofu (her breakfast/lunch/snacks are hers to fill in unless asked). Use soonest-expiring stock first.
+
+`days` format (one entry per date, Monday-start week):
+```json
+{"2026-11-30": {"note": "Tonight, move to the fridge: …",
+  "phil": {"breakfast": {"title": "…", "kcal": 430, "notes": "…"}, "lunch": {…}, "dinner": {…}, "snacks": {…}},
+  "bethany": {"dinner": {"title": "…", "notes": "time + ingredients + method"}}}}
 ```
-`week_start` is always the Monday. `days` keys are ISO dates; each person's meal has `title`, optional `notes`, optional `uses` (item names).
+Edit one meal (safe while the app is in use): `select kitchen.set_meal('<week monday>', '<date>', 'phil'|'bethany', 'breakfast'|'lunch'|'dinner'|'snacks', '{"title": "…"}'::jsonb);` (null clears it).
+Whole week: `insert into kitchen.meal_plans (week_start, days, shopping_list, notes) values (…) on conflict (week_start) do update set days = excluded.days, shopping_list = excluded.shopping_list, notes = excluded.notes;`
+
+Favourites: `kitchen.favourite_meals` (title, notes, kcal, slot, who) — prefer these when planning.
+Shopping list (shared, live on both phones): `kitchen.shopping_items` (name, checked). Add with `insert into kitchen.shopping_items (name, added_by) values ('Butter', 'claude');`

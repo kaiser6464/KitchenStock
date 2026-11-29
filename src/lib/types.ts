@@ -39,19 +39,32 @@ export interface ItemEvent {
   at: string;
 }
 
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
+export type Person = 'phil' | 'bethany';
 export interface Meal {
   title: string;
   notes?: string;
+  kcal?: number;
   uses?: string[];
 }
+export type PersonDay = Partial<Record<MealSlot, Meal>>;
 export interface MealDay {
-  phil?: Meal;
-  bethany?: Meal;
+  note?: string;
+  phil: PersonDay;
+  bethany: PersonDay;
+}
+export interface FavouriteMeal {
+  id: string;
+  title: string;
+  notes: string | null;
+  kcal: number | null;
+  slot: MealSlot | null;
+  who: Person | null;
 }
 export interface MealPlan {
   id: string;
   week_start: string;
-  days: Record<string, MealDay>;
+  days: Record<string, unknown>;
   shopping_list: string[];
   notes: string | null;
   created_at: string;

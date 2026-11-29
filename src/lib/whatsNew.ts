@@ -2,6 +2,11 @@
 export const WEB_VERSION: string = __APP_VERSION__;
 
 export const WHATS_NEW: Record<string, { icon: string; title: string; text: string }[]> = {
+  '1.3.0': [
+    { icon: 'restaurant', title: 'Edit the meal plan', text: 'Breakfast, lunch, dinner and snacks for both of you. Tap any meal to change it, or + Add to fill a gap.' },
+    { icon: 'star', title: 'Favourite meals', text: 'Tap ☆ on a meal to save it, then “Pick from favourites” when planning another week.' },
+    { icon: 'shopping_cart', title: 'Shared shopping list', text: 'The new Shop tab updates on both phones instantly — tick things off as you go.' },
+  ],
   '1.2.0': [
     { icon: 'photo_camera', title: 'Scan a cupboard', text: 'In a stock take, tap “Scan with photos”: snap up to 6 photos and it checks what’s there against your list, including use-by dates it can read.' },
     { icon: 'nfc', title: 'Easier sticker writing', text: 'Writing a sticker now shows a clear prompt where you’re looking, with Cancel and Try again.' },
