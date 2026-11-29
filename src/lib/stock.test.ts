@@ -79,3 +79,8 @@ test('useAmount calls the database function', async () => {
   await useAmount(base, 1);
   expect(rpc).toHaveBeenCalledWith('use_amount', { p_item: 'i1', p_amount: 1 });
 });
+test('an emoji-only space name still gets a usable slug', async () => {
+  await saveLocation({ name: '🍪' });
+  const ins = calls.find((c) => c.table === 'locations' && c.op === 'insert');
+  expect((ins?.payload as { slug: string }).slug).toMatch(/^space-\d+$/);
+});

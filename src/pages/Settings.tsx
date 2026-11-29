@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import LoadError from '../components/LoadError';
 import { useSession } from '../auth/AuthGate';
-import { formatUk } from '../lib/dates';
+import { formatUkLocal } from '../lib/dates';
 import { deleteLocation, listLocations, reorderLocations, saveLocation } from '../lib/stock';
 import { NFC_BASE, supabase } from '../lib/supabase';
 import type { Location, LocationKind } from '../lib/types';
@@ -57,7 +57,7 @@ export default function Settings() {
             <li key={s.id} className="space-row">
               <input aria-label={`Name of ${s.name}`} defaultValue={s.name}
                 onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== s.name) safely(() => saveLocation({ id: s.id, name: v }))(); }} />
-              <span className="muted small">{s.last_stocktake_at ? `Checked ${formatUk(s.last_stocktake_at.slice(0, 10))}` : 'Not checked yet'}</span>
+              <span className="muted small">{s.last_stocktake_at ? `Checked ${formatUkLocal(s.last_stocktake_at)}` : 'Not checked yet'}</span>
               <div className="row">
                 <button aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}>↑</button>
                 <button aria-label={`Move ${s.name} down`} onClick={() => move(i, 1)}>↓</button>

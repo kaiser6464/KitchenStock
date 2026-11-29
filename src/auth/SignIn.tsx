@@ -1,19 +1,28 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { RETURN_KEY } from './AuthGate';
 
 const redirectTo = () => `${window.location.origin}/KitchenStock/`;
 
-export default function SignIn() {
+// Remember where the person was heading (e.g. a sticker's space) so we can go there after sign-in.
+function rememberReturn() {
+  const h = window.location.hash;
+  if (h.startsWith('#/') && h !== '#/') sessionStorage.setItem(RETURN_KEY, h);
+}
+
+export default function SignIn({ notice }: { notice?: string | null }) {
   const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(notice ? `${notice}. Please sign in again.` : null);
 
   async function google() {
+    rememberReturn();
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
     if (error) setMsg(error.message);
   }
 
   async function magic(e: React.FormEvent) {
     e.preventDefault();
+    rememberReturn();
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirectTo() } });
     setMsg(error ? error.message : `Check ${email.trim()} for a sign-in link.`);
   }

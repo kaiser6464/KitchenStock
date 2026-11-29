@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ItemPhoto from '../components/ItemPhoto';
+import UnitSelect from '../components/UnitSelect';
 import { addDays, addMonths } from '../lib/dates';
 import { uploadItemPhoto } from '../lib/photos';
-import { getItem, listLocations, saveItem } from '../lib/stock';
+import { getItem, listLocations, saveItem, setItemPhoto } from '../lib/stock';
 import type { ExpiryKind, Item, Location } from '../lib/types';
 
 export default function ItemForm({ today = new Date() }: { today?: Date }) {
@@ -12,8 +13,9 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
   const nav = useNavigate();
   const [spaces, setSpaces] = useState<Location[]>([]);
   const [existing, setExisting] = useState<Item | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [name, setName] = useState('');
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('item');
   const [locationId, setLocationId] = useState<string>('');
   const [expiryKind, setExpiryKind] = useState<ExpiryKind>('use_by');
@@ -23,36 +25,45 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
   useEffect(() => {
     (async () => {
-      const ls = await listLocations();
-      setSpaces(ls);
-      if (id) {
-        const it = await getItem(id);
-        if (it) {
+      try {
+        const ls = await listLocations();
+        setSpaces(ls);
+        if (id) {
+          const it = await getItem(id);
+          if (!it) return setNotFound(true);
           setExisting(it);
-          setName(it.name); setQuantity(it.quantity); setUnit(it.unit);
-          setLocationId(it.location_id ?? ''); setExpiryKind(it.expiry_kind);
+          setName(it.name); setQuantity(String(it.quantity)); setUnit(it.unit);
+          setLocationId(it.location_id ?? ''); setExpiryKind(it.expiry_kind === 'none' ? 'use_by' : it.expiry_kind);
           setExpiry(it.expiry_date ?? ''); setImageUrl(it.image_url);
+        } else {
+          const pre = ls.find((l) => l.slug === params.get('space'));
+          if (pre) setLocationId(pre.id);
         }
-      } else {
-        const pre = ls.find((l) => l.slug === params.get('space'));
-        if (pre) setLocationId(pre.id);
-      }
+      } catch (e) { setError((e as Error).message); }
     })();
   }, [id, params]);
+
+  if (notFound)
+    return (<div className="centre"><h1>Item not found</h1><p>It may have been removed.</p><Link to="/">Go home</Link></div>);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError('Name is required');
+    const qty = quantity.trim() === '' ? NaN : Number(quantity);
+    if (!Number.isFinite(qty) || qty < 0) return setError('Enter a quantity');
     setBusy(true);
     try {
       const saved = await saveItem({
         ...(existing ? { id: existing.id } : {}),
         name: name.trim(),
-        quantity: Math.max(0, quantity || 0),
-        status: (quantity || 0) > 0 ? 'in_stock' : 'finished',
-        unit: unit.trim() || 'item',
+        quantity: qty,
+        status: qty > 0 ? 'in_stock' : 'finished',
+        unit,
         location_id: locationId || null,
         expiry_kind: expiry ? expiryKind : 'none',
         expiry_date: expiry || null,
@@ -61,7 +72,7 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
       setExisting(saved);
       if (photo) {
         const path = await uploadItemPhoto(saved.id, photo);
-        await saveItem({ id: saved.id, name: saved.name, image_url: path });
+        await setItemPhoto(saved.id, path);
         setPhoto(null); setImageUrl(path);
       }
       nav(-1);
@@ -75,7 +86,7 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
     <form onSubmit={submit} className="stack form">
       <h1>{existing ? 'Edit item' : 'Add item'}</h1>
       <div className="photo-pick">
-        {photo ? <img className="photo" src={URL.createObjectURL(photo)} alt="" width={96} height={96} /> : <ItemPhoto src={imageUrl} size={96} />}
+        {preview ? <img className="photo" src={preview} alt="" width={96} height={96} /> : <ItemPhoto src={imageUrl} size={96} />}
         <label className="button">
           Take / choose photo
           <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
@@ -84,8 +95,8 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
       </div>
       <label>Name<input value={name} onChange={(e) => setName(e.target.value)} autoFocus={!existing} /></label>
       <div className="row">
-        <label>Quantity<input type="number" min={0} step="any" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /></label>
-        <label>Unit<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="item, g, pack…" /></label>
+        <label>Quantity<input type="number" min={0} step="any" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
+        <label>Unit<UnitSelect value={unit} onChange={setUnit} /></label>
       </div>
       <label>Space
         <select value={locationId} onChange={(e) => setLocationId(e.target.value)}>

@@ -4,12 +4,12 @@ import ItemPhoto from '../components/ItemPhoto';
 import ItemRow from '../components/ItemRow';
 import LoadError from '../components/LoadError';
 import MealPlanWeek from '../components/MealPlanWeek';
-import { expiryRank, isUseSoon } from '../lib/dates';
+import { expiryRank, isUseSoon, useToday } from '../lib/dates';
 import { currentMealPlan, listItems, listLocations, moveItem } from '../lib/stock';
 import type { Item, Location, MealPlan } from '../lib/types';
 
 export default function Home(props: { today?: Date }) {
-  const [today] = useState(() => props.today ?? new Date());
+  const today = useToday(props.today);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [spaces, setSpaces] = useState<Location[]>([]);

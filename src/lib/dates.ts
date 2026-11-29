@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Item } from './types';
 
 const DAY = 86_400_000;
@@ -70,4 +71,25 @@ export function weekStart(d: Date): string {
   const offset = (s.getDay() + 6) % 7; // Monday = 0
   s.setDate(s.getDate() - offset);
   return toIso(s);
+}
+
+// A timestamp (e.g. last_stocktake_at) shown as the UK local calendar day.
+export function formatUkLocal(timestamp: string): string {
+  return formatUk(toIso(new Date(timestamp)));
+}
+
+// "Today" that moves on when the app is reopened on a new day. A fixed date (tests) stays fixed.
+export function useToday(fixed?: Date): Date {
+  const [today, setToday] = useState<Date>(() => fixed ?? new Date());
+  useEffect(() => {
+    if (fixed) return;
+    const check = () => {
+      const now = new Date();
+      setToday((t) => (toIso(t) === toIso(now) ? t : now));
+    };
+    document.addEventListener('visibilitychange', check);
+    const timer = window.setInterval(check, 60_000);
+    return () => { document.removeEventListener('visibilitychange', check); window.clearInterval(timer); };
+  }, [fixed]);
+  return fixed ?? today;
 }

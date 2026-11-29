@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import LoadError from '../components/LoadError';
+import { useToday } from '../lib/dates';
 import MealPlanWeek from '../components/MealPlanWeek';
 import { currentMealPlan } from '../lib/stock';
 import type { MealPlan } from '../lib/types';
 
 export default function Plan(props: { today?: Date }) {
-  const [today] = useState(() => props.today ?? new Date());
+  const today = useToday(props.today);
   const [plan, setPlan] = useState<MealPlan | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {

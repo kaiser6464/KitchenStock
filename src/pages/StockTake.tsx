@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ItemPhoto from '../components/ItemPhoto';
+import UnitSelect from '../components/UnitSelect';
+import { isCountUnit } from '../lib/units';
 import { listItems, listLocations, markStocktaken, saveItem, setQuantity } from '../lib/stock';
 import type { Item, Location } from '../lib/types';
 
@@ -12,7 +14,8 @@ export default function StockTake() {
   const [items, setItems] = useState<Item[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [qaName, setQaName] = useState('');
-  const [qaQty, setQaQty] = useState(1);
+  const [qaQty, setQaQty] = useState('1');
+  const [qaUnit, setQaUnit] = useState('item');
   const [qaExpiry, setQaExpiry] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -43,16 +46,16 @@ export default function StockTake() {
   if (!space) return (<div className="centre"><h1>Space not found</h1><Link to="/">Go home</Link></div>);
 
   const isLast = idx === spaces.length - 1;
-  const bump = (id: string, d: number) => setCounts((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + d) }));
+  const bump = (id: string, d: number) => setCounts((c) => ({ ...c, [id]: Math.max(0, (Number.isNaN(c[id]) ? 0 : c[id] ?? 0) + d) }));
 
   async function quickAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!qaName.trim() || !space) return;
     try { await saveItem({
-      name: qaName.trim(), quantity: Math.max(1, qaQty || 1), location_id: space.id, source: 'manual',
+      name: qaName.trim(), quantity: Number(qaQty) > 0 ? Number(qaQty) : 1, unit: qaUnit, location_id: space.id, source: 'manual',
       expiry_date: qaExpiry || null, expiry_kind: qaExpiry ? 'best_before' : 'none',
     }); } catch (err) { setError((err as Error).message); return; }
-    setQaName(''); setQaQty(1); setQaExpiry('');
+    setQaName(''); setQaQty('1'); setQaExpiry('');
     nameRef.current?.focus();
     loadItems(true);
   }
@@ -60,7 +63,7 @@ export default function StockTake() {
   async function saveSpace() {
     for (const it of items) {
       const n = counts[it.id];
-      if (n !== undefined && n !== it.quantity) await setQuantity(it, n);
+      if (n !== undefined && !Number.isNaN(n) && n !== it.quantity) await setQuantity(it, n);
     }
     await markStocktaken(space!.id);
   }
@@ -89,10 +92,11 @@ export default function StockTake() {
           <li key={i.id} className={`item-row ${counts[i.id] === 0 ? 'gone' : ''}`}>
             <div className="item-main"><ItemPhoto src={i.image_url} /><div className="item-name">{i.name}</div></div>
             <div className="stepper">
-              <button aria-label={`Less ${i.name}`} onClick={() => bump(i.id, -1)}>−</button>
-              <input aria-label={`Quantity of ${i.name}`} type="number" min={0} inputMode="decimal" value={counts[i.id] ?? 0}
-                onChange={(e) => setCounts((c) => ({ ...c, [i.id]: Math.max(0, Number(e.target.value)) }))} />
-              <button aria-label={`More ${i.name}`} onClick={() => bump(i.id, 1)}>+</button>
+              {isCountUnit(i.unit) && <button aria-label={`Less ${i.name}`} onClick={() => bump(i.id, -1)}>−</button>}
+              <input aria-label={`Quantity of ${i.name}`} type="number" min={0} step="any" inputMode="decimal"
+                value={Number.isNaN(counts[i.id]) ? '' : counts[i.id] ?? 0}
+                onChange={(e) => setCounts((c) => ({ ...c, [i.id]: e.target.value === '' ? NaN : Math.max(0, Number(e.target.value)) }))} />
+              {isCountUnit(i.unit) ? <button aria-label={`More ${i.name}`} onClick={() => bump(i.id, 1)}>+</button> : <span className="muted">{i.unit}</span>}
               <button aria-label={`Gone ${i.name}`} className="danger" onClick={() => setCounts((c) => ({ ...c, [i.id]: 0 }))}>Gone</button>
             </div>
           </li>
@@ -103,7 +107,8 @@ export default function StockTake() {
         <h2>Quick add</h2>
         <input ref={nameRef} aria-label="Quick add name" placeholder="e.g. Chopped tomatoes" value={qaName} onChange={(e) => setQaName(e.target.value)} />
         <div className="row">
-          <input aria-label="Quick add quantity" type="number" min={1} inputMode="decimal" value={qaQty} onChange={(e) => setQaQty(Number(e.target.value))} />
+          <input aria-label="Quick add quantity" type="number" min={0} step="any" inputMode="decimal" value={qaQty} onChange={(e) => setQaQty(e.target.value)} />
+          <UnitSelect label="Quick add unit" value={qaUnit} onChange={setQaUnit} />
           <input aria-label="Quick add expiry (optional)" type="date" value={qaExpiry} onChange={(e) => setQaExpiry(e.target.value)} />
           <button type="submit" className="primary">Add</button>
         </div>

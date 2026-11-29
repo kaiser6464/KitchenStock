@@ -12,12 +12,18 @@ App: https://kaiser6464.github.io/KitchenStock/
    - Frozen (oven chips, frozen peppers, Quorn, frozen pizza) → leave null so they choose the drawer.
    - Crisps, crackling, lentil chips → Crisps Cupboard. Chocolate, wafers, bars → Sweet Cupboard. Tins, beans → Tin Cupboard. Spice kits, seasoning → Spice Cupboard. Wraps, buns, flatbreads → Bread Bin.
    - Fresh chilled items = `use_by`; ambient/frozen = `best_before`.
+   - **Units** (must be one of: item, pack, tin, jar, bottle, bag, box, slice, portion, g, kg, ml, l):
+     - Multipacks and things used whole → counted: crisps ×5 `pack`, biltong ×4 `pack`, sweet potatoes ×2 `item`, beans 1 `tin`, buns 4 `item`.
+     - Things portioned out → measured, quantity × pack size: double cream 600 `ml`, butter 500 `g`, oven chips 1.7 `kg`, juice 1.5 `l`, mince 350 `g`.
+     - Keep the pack size in the name for counted items (e.g. "Biltong 25g").
 
 ```sql
 insert into kitchen.items (name, quantity, unit, expiry_date, expiry_kind, image_url, source, ocado_order_ref, location_id)
-values ('Double Cream 600ml', 1, 'item', '2026-12-06', 'use_by', 'https://www.ocado.com/images-v3/…/300x300.jpg', 'ocado', '1567866437786',
+values ('Double Cream', 600, 'ml', '2026-12-06', 'use_by', 'https://www.ocado.com/images-v3/…/300x300.jpg', 'ocado', '1567866437786',
         (select id from kitchen.locations where slug = 'fridge'));
 ```
+To use stock up from chat, call `select kitchen.use_amount('<item id>', <amount in the item's unit>);`
+
 Also add an `added` event per item:
 ```sql
 insert into kitchen.item_events (item_id, action, amount, by_email)
