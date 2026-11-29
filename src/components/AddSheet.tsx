@@ -20,6 +20,7 @@ export default function AddSheet() {
             <h2>Add an item</h2>
             <Link to={`/add/scan${q}`} className="sheet-option" onClick={close}><Icon name="barcode_scanner" /><span>Scan barcode</span></Link>
             <Link to={`/add/photo${q}`} className="sheet-option" onClick={close}><Icon name="photo_camera" /><span>Take a photo</span></Link>
+            <Link to="/add/receipt" className="sheet-option" onClick={close}><Icon name="receipt_long" /><span>Scan a receipt</span></Link>
             <Link to={`/item/new${q}`} className="sheet-option" onClick={close}><Icon name="edit" /><span>Type it in</span></Link>
           </div>
         </div>

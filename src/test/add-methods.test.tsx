@@ -50,6 +50,7 @@ test('the + button offers scan, photo and type, keeping the current space', asyn
   expect(screen.getByRole('link', { name: /scan barcode/i })).toHaveAttribute('href', '/add/scan?space=tin-cupboard');
   expect(screen.getByRole('link', { name: /take a photo/i })).toHaveAttribute('href', '/add/photo?space=tin-cupboard');
   expect(screen.getByRole('link', { name: /type it in/i })).toHaveAttribute('href', '/item/new?space=tin-cupboard');
+  expect(screen.getByRole('link', { name: /scan a receipt/i })).toHaveAttribute('href', '/add/receipt');
 });
 
 const flow = (start: string) => render(<MemoryRouter initialEntries={[start]}><Routes>

@@ -14,3 +14,9 @@
 ### E. `/add/photo` flow: capture → shrink → identify → ItemForm prefilled; fallback saves item with needs_identify=true, name "Unidentified item", location from ?space. Home shows "To identify (N)".
 ### F. NFC: `src/lib/nfc.ts` `canWriteNfc()`, `writeSticker(url)`; Settings "Write sticker" button with status.
 ### G. Material 3 restyle: Roboto + Material Symbols, M3 colour tokens (light/dark), top app bar, navigation bar with icons, FAB with add sheet (Scan / Photo / Type), cards, chips.
+
+### H. Receipt scan (added 29 Nov, approved by Phil)
+- + sheet → "Scan a receipt" → `/add/receipt`: photo (camera) or file (image/PDF).
+- Edge function `identify-item` gains `mode: 'receipt'` (+ `mime`, + `spaces` names) → `{ok, items:[{name, quantity, unit, expiry_date, expiry_kind, is_food, space}]}`.
+- Review list: per row tick, name, qty+unit, **space dropdown** (Gemini's suggestion preselected), **expiry date** (pre-filled only if printed, e.g. Ocado; +3d/+1w/+1m chips). Non-food unticked. "Add N items" saves ticked rows.
+- No estimated dates (Phil's call). Failure keeps the file with Retry.

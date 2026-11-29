@@ -33,3 +33,32 @@ test('low confidence or no name → not identified', () => {
 test('cheap models are tried first', () => {
   expect(MODELS[0]).toMatch(/lite/);
 });
+
+import { buildReceiptBody, parseReceiptResult } from '../../supabase/functions/identify-item/logic';
+
+test('receipt request sends the file with its type and the space names', () => {
+  const body = buildReceiptBody('UERG', 'application/pdf', '2026-11-29', ['Fridge', 'Tin Cupboard']);
+  expect(body.contents[0].parts[0].inline_data).toEqual({ mime_type: 'application/pdf', data: 'UERG' });
+  expect(body.contents[0].parts[1].text).toContain('Fridge, Tin Cupboard');
+  expect(body.contents[0].parts[1].text).toMatch(/do not guess/i);
+  expect(body.generationConfig.responseSchema.properties.items.type).toBe('ARRAY');
+});
+
+test('receipt lines are cleaned: bad units → item, unknown spaces dropped, no invented dates', () => {
+  const r = parseReceiptResult({ candidates: [{ content: { parts: [{ text: JSON.stringify({ items: [
+    { name: 'Semi Skimmed Milk', quantity: 2, unit: 'pints', expiry_date: null, is_food: true, space: 'Fridge' },
+    { name: 'Double Cream', quantity: 600, unit: 'ml', expiry_date: '2026-12-06', expiry_kind: 'use_by', is_food: true, space: 'Fridge' },
+    { name: 'Bag for life', quantity: 1, unit: 'item', expiry_date: 'soon', is_food: false, space: 'Garage' },
+    { name: '', quantity: 1 },
+  ] }) }] } }] }, ['Fridge', 'Tin Cupboard']);
+  expect(r).toEqual({ ok: true, items: [
+    { name: 'Semi Skimmed Milk', quantity: 2, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: true, space: 'Fridge' },
+    { name: 'Double Cream', quantity: 600, unit: 'ml', expiry_date: '2026-12-06', expiry_kind: 'use_by', is_food: true, space: 'Fridge' },
+    { name: 'Bag for life', quantity: 1, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: false, space: null },
+  ] });
+});
+
+test('an unreadable receipt is a clear failure', () => {
+  expect(parseReceiptResult({ candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }] }, [])).toEqual({ ok: false, reason: 'unreadable' });
+  expect(parseReceiptResult({}, [])).toEqual({ ok: false, reason: 'unreadable' });
+});

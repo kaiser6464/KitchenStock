@@ -54,3 +54,75 @@ export function parseGeminiResult(json: any): Identified {
     return { ok: false, reason: 'unsure' };
   }
 }
+
+// ---- Receipts ----
+export function buildReceiptBody(fileBase64: string, mime: string, todayIso: string, spaces: string[]) {
+  const prompt = [
+    'You are helping a UK household log a shopping receipt into a kitchen stock app.',
+    'List every purchased line item on this receipt (or supermarket delivery note).',
+    'name: tidy product name a shopper would say (expand abbreviations like "SS MLK 2PT" → "Semi Skimmed Milk 2 Pints"; drop store brand prefixes).',
+    `quantity + unit: unit must be one of: ${UNITS.join(', ')}. Use the number bought as quantity with a count unit for items bought by the piece or pack; use g/kg/ml/l with the pack size only when one pack of a weight/volume item was bought.`,
+    `expiry_date: ONLY if a use-by or best-before date is printed for that line (e.g. on an Ocado delivery note); ISO YYYY-MM-DD; UK dates are day/month; today is ${todayIso}. Do not guess shelf life — otherwise null.`,
+    'expiry_kind: use_by, best_before or none.',
+    'is_food: false for bags, household, toiletries, deposits, discounts, totals and similar lines (still list bags/household items, but skip discounts, totals, payment lines).',
+    `space: where it is most likely stored, chosen from exactly these names: ${spaces.join(', ')}; or null if unsure.`,
+  ].join('\n');
+  return {
+    contents: [{ parts: [{ inline_data: { mime_type: mime, data: fileBase64 } }, { text: prompt }] }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          items: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' }, quantity: { type: 'NUMBER' }, unit: { type: 'STRING' },
+                expiry_date: { type: 'STRING', nullable: true }, expiry_kind: { type: 'STRING' },
+                is_food: { type: 'BOOLEAN' }, space: { type: 'STRING', nullable: true },
+              },
+              required: ['name'],
+            },
+          },
+        },
+        required: ['items'],
+      },
+    },
+  };
+}
+
+export interface ReceiptLine {
+  name: string; quantity: number; unit: string; expiry_date: string | null;
+  expiry_kind: 'use_by' | 'best_before' | 'none'; is_food: boolean; space: string | null;
+}
+export type ReceiptResult = { ok: true; items: ReceiptLine[] } | { ok: false; reason: string };
+
+// deno-lint-ignore no-explicit-any
+export function parseReceiptResult(json: any, spaces: string[]): ReceiptResult {
+  try {
+    const text = json?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+    const raw = JSON.parse(text).items;
+    if (!Array.isArray(raw)) return { ok: false, reason: 'unreadable' };
+    const items: ReceiptLine[] = [];
+    for (const r of raw.slice(0, 80)) {
+      const name = typeof r?.name === 'string' ? r.name.trim() : '';
+      if (!name) continue;
+      const unitOk = UNITS.includes(r.unit);
+      const dateOk = typeof r.expiry_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.expiry_date) && !Number.isNaN(Date.parse(r.expiry_date));
+      items.push({
+        name,
+        quantity: Number(r.quantity) > 0 ? Number(r.quantity) : 1,
+        unit: unitOk ? r.unit : 'item',
+        expiry_date: dateOk ? r.expiry_date : null,
+        expiry_kind: dateOk ? (r.expiry_kind === 'use_by' || r.expiry_kind === 'best_before' ? r.expiry_kind : 'best_before') : 'none',
+        is_food: r.is_food !== false,
+        space: typeof r.space === 'string' && spaces.includes(r.space) ? r.space : null,
+      });
+    }
+    return items.length ? { ok: true, items } : { ok: false, reason: 'unreadable' };
+  } catch {
+    return { ok: false, reason: 'unreadable' };
+  }
+}

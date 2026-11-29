@@ -9,6 +9,7 @@ import settings from '@material-symbols/svg-400/rounded/settings.svg?raw';
 import arrowupward from '@material-symbols/svg-400/rounded/arrow_upward.svg?raw';
 import arrowdownward from '@material-symbols/svg-400/rounded/arrow_downward.svg?raw';
 import checklist from '@material-symbols/svg-400/rounded/checklist.svg?raw';
+import receiptlong from '@material-symbols/svg-400/rounded/receipt_long.svg?raw';
 import grocery from '@material-symbols/svg-400/rounded/grocery.svg?raw';
 import homeFill from '@material-symbols/svg-400/rounded/home-fill.svg?raw';
 import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw';
@@ -29,6 +30,7 @@ const ICONS: Record<string, string> = {
   arrow_downward: arrowdownward,
   checklist: checklist,
   grocery: grocery,
+  receipt_long: receiptlong,
   'home-fill': homeFill,
   'kitchen-fill': kitchenFill,
   'restaurant_menu-fill': restaurantmenuFill,

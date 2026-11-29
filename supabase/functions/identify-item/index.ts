@@ -2,7 +2,7 @@
 // Only signed-in household members may call it. Always answers 200 with {ok:false, reason} on failure
 // so the app can fall back to "To identify".
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { buildGeminiBody, MODELS, parseGeminiResult } from './logic.ts';
+import { buildGeminiBody, buildReceiptBody, MODELS, parseGeminiResult, parseReceiptResult } from './logic.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': 'https://kaiser6464.github.io',
@@ -27,16 +27,21 @@ Deno.serve(async (req) => {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) return json({ ok: false, reason: 'not_configured' });
 
-  let image: string;
+  // deno-lint-ignore no-explicit-any
+  let input: any;
   try {
-    image = (await req.json()).image;
-    if (typeof image !== 'string' || image.length < 100 || image.length > 4_000_000) throw new Error('bad image');
+    input = await req.json();
+    const max = input.mode === 'receipt' ? 8_000_000 : 4_000_000;
+    if (typeof input.image !== 'string' || input.image.length < 100 || input.image.length > max) throw new Error('bad image');
+    if (input.mode === 'receipt' && !['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(input.mime)) throw new Error('bad type');
   } catch {
     return json({ ok: false, reason: 'bad_request' }, 400);
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const body = JSON.stringify(buildGeminiBody(image, today));
+  const receipt = input.mode === 'receipt';
+  const spaces: string[] = Array.isArray(input.spaces) ? input.spaces.filter((s: unknown) => typeof s === 'string').slice(0, 50) : [];
+  const body = JSON.stringify(receipt ? buildReceiptBody(input.image, input.mime, today, spaces) : buildGeminiBody(input.image, today));
   const preferred = Deno.env.get('GEMINI_MODEL');
   const models = preferred ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS;
   let lastReason = 'unavailable';
@@ -47,7 +52,10 @@ Deno.serve(async (req) => {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body,
     });
-    if (res.ok) return json({ ...parseGeminiResult(await res.json()), model });
+    if (res.ok) {
+      const out = await res.json();
+      return json({ ...(receipt ? parseReceiptResult(out, spaces) : parseGeminiResult(out)), model });
+    }
     lastReason = res.status === 429 ? 'quota' : `gemini_${res.status}`;
     console.log(`identify-item: ${model} → ${res.status}`);
     if (res.status === 401 || res.status === 403) break; // bad key: no point trying other models

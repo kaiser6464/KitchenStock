@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: { alias: [
     { find: /^.*\/lib\/stock$/, replacement: d('./demo/stock.ts') },
     { find: /^.*\/auth\/AuthGate$/, replacement: d('./demo/AuthGate.tsx') },
+    { find: /^.*\/lib\/identify$/, replacement: d('./demo/identify.ts') },
   ] },
   define: { 'import.meta.env.VITE_SUPABASE_URL': '"http://localhost"', 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': '"x"' },
   build: { outDir: 'demo-dist' },

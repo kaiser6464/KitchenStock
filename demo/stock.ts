@@ -25,5 +25,5 @@ export const listItems = (f: { locationId?: string | null } = {}) => wait(items.
 export const currentMealPlan = () => wait(plan);
 export const getItem = (id: string) => wait(items.find((i) => i.id === id) ?? null);
 const noop = async () => items[0];
-export const saveItem = noop, setQuantity = noop, useAmount = noop, useOne = noop, markFinished = noop, markBinned = noop, moveItem = noop;
+export const createItem = noop, saveItem = noop, setQuantity = noop, useAmount = noop, useOne = noop, markFinished = noop, markBinned = noop, moveItem = noop;
 export const saveLocation = async () => spaces[0], deleteLocation = async () => {}, reorderLocations = async () => {}, markStocktaken = async () => {}, setItemPhoto = async () => {};

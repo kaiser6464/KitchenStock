@@ -23,3 +23,25 @@ export async function identifyPhoto(file: File): Promise<Identified> {
     return { ok: false, reason: 'offline' };
   }
 }
+
+export interface ReceiptLine {
+  name: string; quantity: number; unit: string; expiry_date: string | null;
+  expiry_kind: 'use_by' | 'best_before' | 'none'; is_food: boolean; space: string | null;
+}
+export type ReceiptResult = { ok: true; items: ReceiptLine[] } | { ok: false; reason: string };
+
+// Receipts need more detail than product photos, so images are kept sharper (2000px). PDFs are sent as they are.
+export async function identifyReceipt(file: File, spaces: string[]): Promise<ReceiptResult> {
+  try {
+    const pdf = file.type === 'application/pdf';
+    if (pdf && file.size > 5_000_000) return { ok: false, reason: 'too_big' };
+    const image = await toBase64(pdf ? file : await shrink(file, 2000));
+    const { data, error } = await supabase.functions.invoke('identify-item', {
+      body: { mode: 'receipt', image, mime: pdf ? 'application/pdf' : 'image/jpeg', spaces },
+    });
+    if (error) return { ok: false, reason: error.name === 'FunctionsFetchError' ? 'offline' : 'service' };
+    return (data as ReceiptResult) ?? { ok: false, reason: 'service' };
+  } catch {
+    return { ok: false, reason: 'offline' };
+  }
+}
