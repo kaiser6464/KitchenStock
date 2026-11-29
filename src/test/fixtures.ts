@@ -5,5 +5,5 @@ export const loc = (p: Partial<Location>): Location => ({
 export const item = (p: Partial<Item>): Item => ({
   id: 'i1', name: 'Milk', location_id: 'l1', quantity: 1, unit: 'item', expiry_date: null,
   expiry_kind: 'none', image_url: null, source: 'manual', ocado_order_ref: null,
-  status: 'in_stock', created_at: '', updated_at: '', ...p,
+  barcode: null, needs_identify: false, status: 'in_stock', created_at: '', updated_at: '', ...p,
 });

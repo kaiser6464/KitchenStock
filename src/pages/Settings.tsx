@@ -4,6 +4,7 @@ import { useSession } from '../auth/AuthGate';
 import { formatUkLocal } from '../lib/dates';
 import { deleteLocation, listLocations, reorderLocations, saveLocation } from '../lib/stock';
 import { NFC_BASE, supabase } from '../lib/supabase';
+import { canWriteNfc, writeSticker } from '../lib/nfc';
 import type { Location, LocationKind } from '../lib/types';
 
 const KINDS: LocationKind[] = ['fridge', 'freezer', 'cupboard', 'other'];
@@ -14,6 +15,19 @@ export default function Settings() {
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<LocationKind>('cupboard');
   const [copied, setCopied] = useState<string | null>(null);
+  const [nfcOk] = useState(canWriteNfc);
+  const [nfcMsg, setNfcMsg] = useState<string | null>(null);
+  async function write(s: Location) {
+    setNfcMsg(`Hold your phone to the ${s.name} sticker…`);
+    try {
+      await writeSticker(NFC_BASE + s.slug);
+      navigator.vibrate?.(80);
+      setNfcMsg(`Sticker written for ${s.name}. Tap it to try it.`);
+    } catch (e) {
+      const err = e as Error;
+      setNfcMsg(err.name === 'AbortError' ? 'Timed out — tap Write sticker and hold the phone to it again.' : err.name === 'NotAllowedError' ? 'NFC permission was declined. Allow NFC for this app in Chrome settings.' : `Couldn’t write: ${err.message}`);
+    }
+  }
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     try { setSpaces(await listLocations()); setError(null); } catch (e) { setError((e as Error).message); }
@@ -61,6 +75,7 @@ export default function Settings() {
               <div className="row">
                 <button aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}>↑</button>
                 <button aria-label={`Move ${s.name} down`} onClick={() => move(i, 1)}>↓</button>
+                {nfcOk && <button className="primary" aria-label={`Write sticker for ${s.name}`} onClick={() => write(s)}>Write sticker</button>}
                 <button aria-label={`Copy NFC link for ${s.name}`} onClick={() => copy(s)}>{copied === s.id ? 'Copied!' : 'NFC link'}</button>
                 <button aria-label={`Delete ${s.name}`} className="danger" onClick={() => remove(s)}>Delete</button>
               </div>
@@ -74,7 +89,12 @@ export default function Settings() {
           </select>
           <button type="submit" className="primary">Add space</button>
         </form>
-        <p className="muted small">To set up a sticker: tap "NFC link", open NFC Tools → Write → Add a record → URL, paste, then hold your phone to the sticker.</p>
+        {nfcMsg && <p className="notice" role="status">{nfcMsg}</p>}
+        {nfcOk ? (
+          <p className="muted small">Tap “Write sticker”, then hold the back of your phone to the sticker until it buzzes.</p>
+        ) : (
+          <p className="muted small">To write stickers from here, open the app in Chrome on Android. Or tap “NFC link” and use the NFC Tools app: Write → Add a record → URL → paste.</p>
+        )}
       </div>
       <div className="card">
         <p className="muted small">Signed in as {email}</p>

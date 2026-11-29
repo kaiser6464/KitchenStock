@@ -21,6 +21,8 @@ export interface Item {
   image_url: string | null;
   source: 'ocado' | 'manual';
   ocado_order_ref: string | null;
+  barcode: string | null;
+  needs_identify: boolean;
   status: ItemStatus;
   created_at: string;
   updated_at: string;

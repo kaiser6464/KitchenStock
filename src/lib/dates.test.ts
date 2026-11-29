@@ -3,7 +3,7 @@ import type { Item } from './types';
 
 const item = (p: Partial<Item>): Item => ({
   id: 'x', name: 'x', location_id: null, quantity: 1, unit: 'item', expiry_date: null,
-  expiry_kind: 'none', image_url: null, source: 'manual', ocado_order_ref: null,
+  expiry_kind: 'none', image_url: null, source: 'manual', ocado_order_ref: null, barcode: null, needs_identify: false,
   status: 'in_stock', created_at: '', updated_at: '', ...p,
 });
 const today = new Date('2026-11-29T10:00:00');

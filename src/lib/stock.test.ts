@@ -33,7 +33,7 @@ import type { Item } from './types';
 
 const base: Item = {
   id: 'i1', name: 'Beans', location_id: 'loc', quantity: 1, unit: 'tin', expiry_date: null,
-  expiry_kind: 'none', image_url: null, source: 'manual', ocado_order_ref: null,
+  expiry_kind: 'none', image_url: null, source: 'manual', ocado_order_ref: null, barcode: null, needs_identify: false,
   status: 'in_stock', created_at: '', updated_at: '',
 };
 beforeEach(() => { calls.length = 0; });

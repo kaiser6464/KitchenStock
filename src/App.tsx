@@ -7,6 +7,10 @@ import ItemForm from './pages/ItemForm';
 import Plan from './pages/Plan';
 import Settings from './pages/Settings';
 import StockTake from './pages/StockTake';
+import ScanAdd from './pages/ScanAdd';
+import PhotoAdd from './pages/PhotoAdd';
+import AddSheet from './components/AddSheet';
+import Icon from './components/Icon';
 
 export default function App() {
   return (
@@ -24,13 +28,16 @@ export default function App() {
               <Route path="/settings" element={<Settings />} />
               <Route path="/stocktake" element={<StockTake />} />
               <Route path="/stocktake/:slug" element={<StockTake />} />
+              <Route path="/add/scan" element={<ScanAdd />} />
+              <Route path="/add/photo" element={<PhotoAdd />} />
             </Routes>
           </main>
-          <nav className="tabbar">
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/stock">Stock</NavLink>
-            <NavLink to="/plan">Plan</NavLink>
-            <NavLink to="/settings">Settings</NavLink>
+          <AddSheet />
+          <nav className="navbar">
+            <NavLink to="/" end><span className="pill"><Icon name="home" /></span><span>Home</span></NavLink>
+            <NavLink to="/stock"><span className="pill"><Icon name="kitchen" /></span><span>Stock</span></NavLink>
+            <NavLink to="/plan"><span className="pill"><Icon name="restaurant_menu" /></span><span>Plan</span></NavLink>
+            <NavLink to="/settings"><span className="pill"><Icon name="settings" /></span><span>Settings</span></NavLink>
           </nav>
         </div>
       </AuthGate>

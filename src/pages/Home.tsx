@@ -23,7 +23,8 @@ export default function Home(props: { today?: Date }) {
   }, [today]);
   useEffect(() => { load(); }, [load]);
 
-  const putAway = items.filter((i) => i.location_id === null);
+  const toIdentify = items.filter((i) => i.needs_identify);
+  const putAway = items.filter((i) => i.location_id === null && !i.needs_identify);
   const soon = items.filter((i) => isUseSoon(i, today)).sort(expiryRank);
   const spaceName = (id: string | null) => spaces.find((s) => s.id === id)?.name ?? 'To put away';
 
@@ -31,6 +32,19 @@ export default function Home(props: { today?: Date }) {
   return (
     <section className="stack">
       <h1>Kitchen</h1>
+
+      {toIdentify.length > 0 && (
+        <div className="card">
+          <h2>To identify ({toIdentify.length})</h2>
+          <ul className="items">
+            {toIdentify.map((i) => (
+              <li key={i.id} className="item-row">
+                <Link to={`/item/${i.id}`} className="item-main"><ItemPhoto src={i.image_url} size={56} /><div className="item-name">Tap to name it</div></Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {putAway.length > 0 && (
         <div className="card">

@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 const BUCKET = 'kitchen-photos';
 const MAX_EDGE = 800;
 
-async function shrink(file: File): Promise<Blob> {
+export async function shrink(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
