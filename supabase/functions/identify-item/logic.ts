@@ -129,3 +129,77 @@ export function parseReceiptResult(json: any, spaces: string[]): ReceiptResult {
     return { ok: false, reason: 'unreadable' };
   }
 }
+
+// ---- Cupboard / shelf photos ----
+export interface KnownItem { id: string; name: string; quantity: number; unit: string }
+export interface SeenItem { id: string; count: number | null; expiry_date: string | null; expiry_kind: 'use_by' | 'best_before' | 'none' }
+export interface NewItem { name: string; quantity: number; unit: string; expiry_date: string | null; expiry_kind: 'use_by' | 'best_before' | 'none'; category: string }
+export type ShelfResult = { ok: true; seen: SeenItem[]; new: NewItem[] } | { ok: false; reason: string };
+
+export function buildShelfBody(imagesBase64: string[], todayIso: string, known: KnownItem[]) {
+  const list = known.map((k) => `${k.id}: ${k.name} (${k.quantity} ${k.unit})`).join('\n') || '(nothing recorded yet)';
+  const prompt = [
+    'These photos show one cupboard/fridge/freezer space in a UK home. Identify the food items you can see.',
+    'The household\'s list for this space is below (id: name (amount)). Match what you see to it.',
+    list,
+    '',
+    'seen: one entry per listed item you can actually see. count: how many you can see (packs/jars/tins), or null if you cannot count it reliably.',
+    'new: items you can see that are NOT on the list. name as a shopper would say it (brand first if clear), quantity + unit (unit one of: item, pack, tin, jar, bottle, bag, box, slice, portion, g, kg, ml, l), category one of: ' + CATEGORIES.join(', ') + '.',
+    `For every item (seen and new), actively look for a printed use-by or best-before date on the packaging and give it as expiry_date (ISO YYYY-MM-DD; UK dates are day/month; month/year only → last day of that month; today is ${todayIso}). Only include a date you can actually read — never guess; otherwise null. expiry_kind: use_by, best_before or none.`,
+    'Do not list the same physical item twice across photos. Ignore non-food items.',
+  ].join('\n');
+  const parts: Record<string, unknown>[] = imagesBase64.map((data) => ({ inline_data: { mime_type: 'image/jpeg', data } }));
+  parts.push({ text: prompt });
+  const dated = { expiry_date: { type: 'STRING', nullable: true }, expiry_kind: { type: 'STRING' } };
+  return {
+    contents: [{ parts }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          seen: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'STRING' }, count: { type: 'NUMBER', nullable: true }, ...dated }, required: ['id'] } },
+          new: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, quantity: { type: 'NUMBER' }, unit: { type: 'STRING' }, category: { type: 'STRING' }, ...dated }, required: ['name'] } },
+        },
+        required: ['seen', 'new'],
+      },
+    },
+  };
+}
+
+// deno-lint-ignore no-explicit-any
+function cleanDate(r: any) {
+  const ok = typeof r?.expiry_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.expiry_date) && !Number.isNaN(Date.parse(r.expiry_date));
+  return {
+    expiry_date: ok ? r.expiry_date : null,
+    expiry_kind: (ok ? (r.expiry_kind === 'use_by' || r.expiry_kind === 'best_before' ? r.expiry_kind : 'best_before') : 'none') as SeenItem['expiry_kind'],
+  };
+}
+
+// deno-lint-ignore no-explicit-any
+export function parseShelfResult(json: any, known: KnownItem[]): ShelfResult {
+  try {
+    const text = json?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+    const r = JSON.parse(text);
+    const ids = new Set(known.map((k) => k.id));
+    const seenIds = new Set<string>();
+    const seen: SeenItem[] = [];
+    for (const s of Array.isArray(r.seen) ? r.seen : []) {
+      if (typeof s?.id !== 'string' || !ids.has(s.id) || seenIds.has(s.id)) continue;
+      seenIds.add(s.id);
+      const c = Number(s.count);
+      seen.push({ id: s.id, count: s.count != null && Number.isFinite(c) && c >= 0 ? Math.round(c) : null, ...cleanDate(s) });
+    }
+    const fresh: NewItem[] = [];
+    for (const n of (Array.isArray(r.new) ? r.new : []).slice(0, 60)) {
+      const name = typeof n?.name === 'string' ? n.name.trim() : '';
+      if (!name) continue;
+      const unitOk = UNITS.includes(n.unit);
+      fresh.push({ name, quantity: Number(n.quantity) > 0 ? Number(n.quantity) : 1, unit: unitOk ? n.unit : 'item', ...cleanDate(n), category: CATEGORIES.includes(n.category) ? n.category : 'other' });
+    }
+    if (!seen.length && !fresh.length) return { ok: false, reason: 'nothing_seen' };
+    return { ok: true, seen, new: fresh };
+  } catch {
+    return { ok: false, reason: 'unreadable' };
+  }
+}

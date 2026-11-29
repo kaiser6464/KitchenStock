@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ItemPhoto from '../components/ItemPhoto';
 import UnitSelect from '../components/UnitSelect';
+import Icon from '../components/Icon';
 import { isCountUnit } from '../lib/units';
 import { listItems, listLocations, markStocktaken, saveItem, setQuantity } from '../lib/stock';
 import type { Item, Location } from '../lib/types';
@@ -86,7 +87,10 @@ export default function StockTake() {
   return (
     <section className="stack">
       <p className="muted small">Stock take{spaces.length > 1 ? ` · ${idx + 1} of ${spaces.length}` : ''}</p>
-      <h1>{space.name}</h1>
+      <div className="page-head">
+        <h1>{space.name}</h1>
+        <Link className="button" to={`/stocktake/${space.slug}/scan`}><Icon name="photo_camera" />Scan with photos</Link>
+      </div>
       <ul className="items">
         {items.map((i) => (
           <li key={i.id} className={`item-row ${counts[i.id] === 0 ? 'gone' : ''}`}>

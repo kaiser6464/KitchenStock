@@ -10,6 +10,7 @@ import StockTake from './pages/StockTake';
 import ScanAdd from './pages/ScanAdd';
 import PhotoAdd from './pages/PhotoAdd';
 import ReceiptAdd from './pages/ReceiptAdd';
+import ShelfScan from './pages/ShelfScan';
 import AddSheet from './components/AddSheet';
 import Icon from './components/Icon';
 import UpdatePrompts from './components/UpdatePrompts';
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/settings" element={<Settings />} />
               <Route path="/stocktake" element={<StockTake />} />
               <Route path="/stocktake/:slug" element={<StockTake />} />
+              <Route path="/stocktake/:slug/scan" element={<ShelfScan />} />
               <Route path="/add/scan" element={<ScanAdd />} />
               <Route path="/add/photo" element={<PhotoAdd />} />
               <Route path="/add/receipt" element={<ReceiptAdd />} />

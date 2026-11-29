@@ -72,3 +72,41 @@ test('receipt lines carry a food type and a tidy name; unknown types become othe
   ] }) }] } }] }, ['Fridge']);
   expect(r.ok && r.items.map((i) => i.category)).toEqual(['bakery', 'other']);
 });
+
+import { buildShelfBody, parseShelfResult } from '../../supabase/functions/identify-item/logic';
+
+const known = [{ id: 'a1', name: 'Ground Cumin', quantity: 1, unit: 'jar' }, { id: 'b2', name: 'Chopped Tomatoes', quantity: 2, unit: 'tin' }];
+
+test('shelf request sends every photo, the known items with ids, and asks for dates', () => {
+  const body = buildShelfBody(['AAAA', 'BBBB'], '2026-11-29', known);
+  const parts = body.contents[0].parts;
+  expect(parts.filter((p: any) => p.inline_data)).toHaveLength(2);
+  const text = parts.find((p: any) => p.text)!.text;
+  expect(text).toContain('a1: Ground Cumin (1 jar)');
+  expect(text).toMatch(/use-by or best-before/i);
+  expect(body.generationConfig.responseSchema.properties.seen.type).toBe('ARRAY');
+  expect(body.generationConfig.responseSchema.properties.new.type).toBe('ARRAY');
+});
+
+test('shelf answer: unknown ids dropped, counts and dates checked', () => {
+  const r = parseShelfResult({ candidates: [{ content: { parts: [{ text: JSON.stringify({
+    seen: [
+      { id: 'b2', count: 3, expiry_date: '2028-09-30', expiry_kind: 'best_before' },
+      { id: 'a1', count: null, expiry_date: '31/12', expiry_kind: 'best_before' },
+      { id: 'zz', count: 1 },
+    ],
+    new: [{ name: 'Smoked Paprika', quantity: 1, unit: 'jar', expiry_date: '2027-06-01', expiry_kind: 'best_before', category: 'sauces_spices' }, { name: '' }],
+  }) }] } }] }, known);
+  expect(r).toEqual({ ok: true,
+    seen: [
+      { id: 'b2', count: 3, expiry_date: '2028-09-30', expiry_kind: 'best_before' },
+      { id: 'a1', count: null, expiry_date: null, expiry_kind: 'none' },
+    ],
+    new: [{ name: 'Smoked Paprika', quantity: 1, unit: 'jar', expiry_date: '2027-06-01', expiry_kind: 'best_before', category: 'sauces_spices' }],
+  });
+});
+
+test('a shelf answer with nothing in it is a clear failure', () => {
+  expect(parseShelfResult({ candidates: [{ content: { parts: [{ text: '{"seen":[],"new":[]}' }] } }] }, known)).toEqual({ ok: false, reason: 'nothing_seen' });
+  expect(parseShelfResult({}, known)).toEqual({ ok: false, reason: 'unreadable' });
+});

@@ -45,3 +45,20 @@ export async function identifyReceipt(file: File, spaces: string[]): Promise<Rec
     return { ok: false, reason: 'offline' };
   }
 }
+
+export interface KnownItem { id: string; name: string; quantity: number; unit: string }
+export interface SeenItem { id: string; count: number | null; expiry_date: string | null; expiry_kind: 'use_by' | 'best_before' | 'none' }
+export interface NewShelfItem { name: string; quantity: number; unit: string; expiry_date: string | null; expiry_kind: 'use_by' | 'best_before' | 'none'; category: string }
+export type ShelfResult = { ok: true; seen: SeenItem[]; new: NewShelfItem[] } | { ok: false; reason: string };
+
+// Cupboard photos are kept sharp enough to read labels and dates (1600px).
+export async function identifyShelf(files: File[], known: KnownItem[]): Promise<ShelfResult> {
+  try {
+    const images = await Promise.all(files.slice(0, 6).map(async (f) => toBase64(await shrink(f, 1600))));
+    const { data, error } = await supabase.functions.invoke('identify-item', { body: { mode: 'shelf', images, known } });
+    if (error) return { ok: false, reason: error.name === 'FunctionsFetchError' ? 'offline' : 'service' };
+    return (data as ShelfResult) ?? { ok: false, reason: 'service' };
+  } catch {
+    return { ok: false, reason: 'offline' };
+  }
+}
