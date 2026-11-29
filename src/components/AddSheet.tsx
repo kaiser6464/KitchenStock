@@ -9,6 +9,7 @@ export default function AddSheet() {
   const slug = pathname.match(/^\/c\/([^/]+)/)?.[1];
   const q = slug ? `?space=${slug}` : '';
   const close = () => setOpen(false);
+  if (!(pathname === '/' || pathname === '/stock' || pathname.startsWith('/c/'))) return null;
   return (
     <>
       <button className="fab" aria-label="Add item" onClick={() => setOpen(true)}><Icon name="add" /></button>

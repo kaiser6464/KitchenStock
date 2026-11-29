@@ -22,7 +22,8 @@ export default function MealPlanWeek({ plan, today, compact }: { plan: MealPlan;
   const start = new Date(plan.week_start + 'T00:00:00');
   const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const todayIso = toIso(today);
-  const shown = compact ? dates.filter((d) => d >= todayIso).slice(0, 3) : dates;
+  const upcoming = dates.filter((d) => d >= todayIso);
+  const shown = compact ? upcoming.slice(0, 3) : upcoming.length ? upcoming : dates;
   return (
     <div className="week">
       {shown.map((d) => {

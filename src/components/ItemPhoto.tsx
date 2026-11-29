@@ -11,6 +11,6 @@ export default function ItemPhoto({ src, size = 48 }: { src: string | null; size
   return url ? (
     <img className="photo" src={url} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
-    <div className="photo placeholder" style={{ width: size, height: size }} aria-hidden>🥫</div>
+    <div className="photo placeholder" style={{ width: size, height: size }} aria-hidden><span className="material-symbols-rounded">grocery</span></div>
   );
 }

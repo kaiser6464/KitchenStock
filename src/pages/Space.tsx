@@ -37,8 +37,7 @@ export default function Space() {
       <header className="page-head">
         <h1>{space.name}</h1>
         <div className="row">
-          <Link className="button" to={`/stocktake/${space.slug}`}>Stock take</Link>
-          <Link className="button primary" to={`/item/new?space=${space.slug}`}>+ Add</Link>
+          <Link className="button" to={`/stocktake/${space.slug}`}><span className="material-symbols-rounded">checklist</span>Stock take</Link>
         </div>
       </header>
       {items.length === 0 ? (
