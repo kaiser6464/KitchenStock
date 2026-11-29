@@ -12,6 +12,7 @@ import PhotoAdd from './pages/PhotoAdd';
 import ReceiptAdd from './pages/ReceiptAdd';
 import AddSheet from './components/AddSheet';
 import Icon from './components/Icon';
+import UpdatePrompts from './components/UpdatePrompts';
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
             </Routes>
           </main>
           <AddSheet />
+          <UpdatePrompts />
           <nav className="navbar">
             <NavLink to="/" end>{({ isActive }) => (<><span className="pill"><Icon name="home" filled={isActive} /></span><span>Home</span></>)}</NavLink>
             <NavLink to="/stock">{({ isActive }) => (<><span className="pill"><Icon name="kitchen" filled={isActive} /></span><span>Stock</span></>)}</NavLink>

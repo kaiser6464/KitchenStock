@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.KitchenStock" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+    </style>
+</resources>

@@ -28,3 +28,10 @@ npm test
 npm run dev
 ```
 Pushing to `main` builds and deploys automatically.
+
+## Android app
+The app is a Trusted Web Activity (`android/`): it opens the site in Chrome, full screen, and stickers open it directly.
+- Verification file: `https://kaiser6464.github.io/.well-known/assetlinks.json` (repo `kaiser6464.github.io`).
+- Signing key: GitHub secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (keep the `.keystore` backup safe).
+- Release: bump the version, edit `android/release-notes.txt`, then `git tag android-vX.Y.Z && git push origin android-vX.Y.Z`. GitHub builds the APK and publishes a release; the app's "update ready" prompt picks it up.
+- Web-only changes (most updates) don't need a new APK: they arrive with a "Reload" bar.

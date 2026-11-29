@@ -1,0 +1,49 @@
+// Kitchen Stock — a Trusted Web Activity: the installed app opens https://kaiser6464.github.io/KitchenStock/ in Chrome, full screen.
+plugins { id 'com.android.application' }
+
+def appVersion = (project.findProperty('appVersion') ?: '1.0.0').toString()
+def parts = appVersion.tokenize('.').collect { it as int }
+def site = 'https://kaiser6464.github.io'
+
+android {
+    namespace 'uk.parker.kitchenstock'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uk.parker.kitchenstock'
+        minSdk 24
+        targetSdk 35
+        versionCode parts[0] * 10000 + parts[1] * 100 + parts[2]
+        versionName appVersion
+        // The web app reads ?app= to know which Android version is installed (for the "update ready" prompt).
+        resValue 'string', 'launch_url', "${site}/KitchenStock/?app=${appVersion}"
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"${site}\\\"}}]"
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'kitchenstock'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

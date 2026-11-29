@@ -6,6 +6,9 @@ import { formatUkLocal } from '../lib/dates';
 import { deleteLocation, listLocations, reorderLocations, saveLocation } from '../lib/stock';
 import { NFC_BASE, supabase } from '../lib/supabase';
 import { canWriteNfc, writeSticker } from '../lib/nfc';
+import { useAppUpdate } from '../components/UpdatePrompts';
+import { downloadUpdate, installedAppVersion } from '../lib/releases';
+import { WEB_VERSION } from '../lib/whatsNew';
 import type { Location, LocationKind } from '../lib/types';
 
 const KINDS: LocationKind[] = ['fridge', 'freezer', 'cupboard', 'other'];
@@ -17,6 +20,7 @@ export default function Settings() {
   const [newKind, setNewKind] = useState<LocationKind>('cupboard');
   const [copied, setCopied] = useState<string | null>(null);
   const [nfcOk] = useState(canWriteNfc);
+  const appUpdate = useAppUpdate();
   const [nfcMsg, setNfcMsg] = useState<string | null>(null);
   async function write(s: Location) {
     setNfcMsg(`Hold your phone to the ${s.name} sticker…`);
@@ -65,6 +69,12 @@ export default function Settings() {
   return (
     <section className="stack">
       <h1>Settings</h1>
+      {appUpdate && (
+        <button className="card update-card" onClick={() => downloadUpdate(appUpdate.download_url)}>
+          <Icon name="download" />
+          <span><strong>Kitchen Stock {appUpdate.version} is ready</strong><br /><span className="muted small">You’re on {installedAppVersion()}. Tap to download, then open the file and choose Update.</span></span>
+        </button>
+      )}
       <div className="card">
         <h2>Storage spaces</h2>
         <ul className="spaces">
@@ -99,6 +109,7 @@ export default function Settings() {
       </div>
       <div className="card">
         <p className="muted small">Signed in as {email}</p>
+        <p className="muted small">Version {WEB_VERSION}{installedAppVersion() ? ` · Android app ${installedAppVersion()}` : ''}</p>
         <button onClick={() => supabase.auth.signOut()}>Sign out</button>
       </div>
     </section>

@@ -1,0 +1,1 @@
+The first Kitchen Stock app: open it like any app, stickers open it directly, and it tells you when a new version is ready.
