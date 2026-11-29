@@ -38,11 +38,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (state.kind === 'denied') supabase.auth.signOut();
+    if (state.kind === 'denied') { localStorage.removeItem(RETURN_KEY); supabase.auth.signOut(); }
     if (state.kind === 'in') {
-      const ret = sessionStorage.getItem(RETURN_KEY);
+      const ret = localStorage.getItem(RETURN_KEY);
       if (ret) {
-        sessionStorage.removeItem(RETURN_KEY);
+        localStorage.removeItem(RETURN_KEY);
         // After Supabase has tidied the sign-in tokens out of the URL, go to the space the sticker opened.
         setTimeout(() => { window.location.hash = ret; }, 0);
       }

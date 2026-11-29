@@ -34,3 +34,8 @@ test('fractionOf rounds sensibly', () => {
   expect(fractionOf(1.7, 'kg', 0.25)).toBe(0.425);
   expect(fractionOf(333, 'g', 0.5)).toBe(167);
 });
+
+test('fractionOf never rounds a tiny amount down to nothing', () => {
+  expect(fractionOf(1, 'g', 0.25)).toBe(1);
+  expect(fractionOf(0.001, 'kg', 0.5)).toBe(0.001);
+});

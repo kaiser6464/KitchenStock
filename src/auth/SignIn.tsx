@@ -7,7 +7,7 @@ const redirectTo = () => `${window.location.origin}/KitchenStock/`;
 // Remember where the person was heading (e.g. a sticker's space) so we can go there after sign-in.
 function rememberReturn() {
   const h = window.location.hash;
-  if (h.startsWith('#/') && h !== '#/') sessionStorage.setItem(RETURN_KEY, h);
+  if (h.startsWith('#/') && h !== '#/') localStorage.setItem(RETURN_KEY, h);
 }
 
 export default function SignIn({ notice }: { notice?: string | null }) {

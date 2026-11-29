@@ -38,7 +38,9 @@ export function parseAmount(text: string, unit: string): number | null {
 
 export function fractionOf(q: number, unit: string, f: number): number {
   const raw = q * f;
-  return unit === 'g' || unit === 'ml' ? Math.round(raw) : Math.round(raw * 1000) / 1000;
+  const step = unit === 'g' || unit === 'ml' ? 1 : 0.001;
+  const rounded = Math.round(raw / step) * step;
+  return Math.min(q, Math.max(step, Math.round(rounded * 1000) / 1000));
 }
 
 export function amountHint(unit: string): string {

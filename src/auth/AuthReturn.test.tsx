@@ -18,22 +18,22 @@ vi.mock('../lib/supabase', () => ({
 }));
 import { AuthGate } from './AuthGate';
 
-beforeEach(() => { sessionStorage.clear(); window.location.hash = ''; h.session = null; vi.clearAllMocks(); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); window.location.hash = ''; h.session = null; vi.clearAllMocks(); });
 
 test('signing in from a sticker remembers the space', async () => {
   window.location.hash = '#/c/fridge';
   render(<AuthGate><p>app</p></AuthGate>);
   await userEvent.click(await screen.findByRole('button', { name: /continue with google/i }));
-  expect(sessionStorage.getItem('ks-return')).toBe('#/c/fridge');
+  expect(localStorage.getItem('ks-return')).toBe('#/c/fridge');
 });
 
 test('after sign-in the remembered space is opened', async () => {
-  sessionStorage.setItem('ks-return', '#/c/fridge');
+  localStorage.setItem('ks-return', '#/c/fridge');
   h.session = { user: { email: 'bethanyparker1706@gmail.com' } };
   render(<AuthGate><p>app</p></AuthGate>);
   await screen.findByText('app');
   await waitFor(() => expect(window.location.hash).toBe('#/c/fridge'));
-  expect(sessionStorage.getItem('ks-return')).toBeNull();
+  expect(localStorage.getItem('ks-return')).toBeNull();
 });
 
 test('turned-away message stays after the sign-out event', async () => {
@@ -50,4 +50,12 @@ test('an expired email link explains itself', async () => {
   render(<AuthGate><p>app</p></AuthGate>);
   expect(await screen.findByText(/email link is invalid or has expired/i)).toBeInTheDocument();
   expect(window.location.hash).toBe('');
+});
+
+test('a turned-away sign-in forgets the remembered space', async () => {
+  localStorage.setItem('ks-return', '#/c/fridge');
+  h.session = { user: { email: 'stranger@example.com' } };
+  render(<AuthGate><p>app</p></AuthGate>);
+  await screen.findByText(/only for the Parker household/i);
+  expect(localStorage.getItem('ks-return')).toBeNull();
 });
