@@ -90,7 +90,7 @@ export default function StockTake() {
       <ul className="items">
         {items.map((i) => (
           <li key={i.id} className={`item-row ${counts[i.id] === 0 ? 'gone' : ''}`}>
-            <div className="item-main"><ItemPhoto src={i.image_url} /><div className="item-name">{i.name}</div></div>
+            <div className="item-main"><ItemPhoto src={i.image_url} category={i.category} /><div className="item-name">{i.name}</div></div>
             <div className="stepper">
               {isCountUnit(i.unit) && <button aria-label={`Less ${i.name}`} onClick={() => bump(i.id, -1)}>−</button>}
               <input aria-label={`Quantity of ${i.name}`} type="number" min={0} step="any" inputMode="decimal"

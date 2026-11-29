@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import UnitSelect from '../components/UnitSelect';
+import ItemPhoto from '../components/ItemPhoto';
+import { findProductImage } from '../lib/productImage';
 import { addDays, addMonths } from '../lib/dates';
 import { identifyReceipt, type ReceiptLine } from '../lib/identify';
 import { listLocations, saveItem } from '../lib/stock';
 import type { ExpiryKind, Location } from '../lib/types';
 
-type Row = { key: number; on: boolean; name: string; quantity: string; unit: string; locationId: string; expiry: string; kind: ExpiryKind };
+type Row = { key: number; on: boolean; name: string; quantity: string; unit: string; locationId: string; expiry: string; kind: ExpiryKind; image: string | null; category: string };
 type Phase = 'pick' | 'reading' | 'review' | 'failed' | 'saving';
 
 const FAIL: Record<string, string> = {
@@ -37,8 +39,19 @@ export default function ReceiptAdd({ today = new Date() }: { today?: Date }) {
       key, on: it.is_food, name: it.name, quantity: String(it.quantity), unit: it.unit,
       locationId: ls.find((s) => s.name === it.space)?.id ?? '',
       expiry: it.expiry_date ?? '', kind: it.expiry_kind === 'none' ? 'use_by' : it.expiry_kind,
+      image: null, category: it.category ?? 'other',
     })));
     setPhase('review');
+    // Look up product photos a few at a time; rows show their food-type icon until (unless) one is found.
+    const lines = r.items.map((it, key) => ({ key, name: it.name, food: it.is_food }));
+    const queue = lines.filter((l) => l.food);
+    const worker = async () => {
+      for (let l = queue.shift(); l; l = queue.shift()) {
+        const found = await findProductImage(l.name);
+        if (found) setRows((rs) => rs.map((row) => (row.key === l!.key && row.image === null ? { ...row, image: found } : row)));
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
   }
 
   const set = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -54,6 +67,7 @@ export default function ReceiptAdd({ today = new Date() }: { today?: Date }) {
           name: r.name.trim(), quantity: q > 0 ? q : 1, unit: r.unit, source: 'manual',
           location_id: r.locationId || null,
           expiry_date: r.expiry || null, expiry_kind: r.expiry ? r.kind : 'none',
+          image_url: r.image || null, category: r.category,
         });
         done.push(r.key);
       }
@@ -100,6 +114,8 @@ export default function ReceiptAdd({ today = new Date() }: { today?: Date }) {
             {rows.map((r) => (
               <li key={r.key} className={`item-row receipt-row ${r.on ? '' : 'gone'}`} role="group" aria-label={r.name}>
                 <div className="row">
+                  <ItemPhoto src={r.image || null} category={r.category} size={48} alt={`Photo of ${r.name}`} />
+                  {r.image && <button type="button" className="icon-btn danger" aria-label={`Remove photo for ${r.name}`} onClick={() => set(r.key, { image: '' })}>✕</button>}
                   <input type="checkbox" className="tick" aria-label={`Add ${r.name}`} checked={r.on} onChange={(e) => set(r.key, { on: e.target.checked })} />
                   <input aria-label="Name" value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} />
                 </div>

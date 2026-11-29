@@ -52,13 +52,23 @@ test('receipt lines are cleaned: bad units → item, unknown spaces dropped, no 
     { name: '', quantity: 1 },
   ] }) }] } }] }, ['Fridge', 'Tin Cupboard']);
   expect(r).toEqual({ ok: true, items: [
-    { name: 'Semi Skimmed Milk', quantity: 2, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: true, space: 'Fridge' },
-    { name: 'Double Cream', quantity: 600, unit: 'ml', expiry_date: '2026-12-06', expiry_kind: 'use_by', is_food: true, space: 'Fridge' },
-    { name: 'Bag for life', quantity: 1, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: false, space: null },
+    { name: 'Semi Skimmed Milk', quantity: 2, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: true, space: 'Fridge', category: 'other' },
+    { name: 'Double Cream', quantity: 600, unit: 'ml', expiry_date: '2026-12-06', expiry_kind: 'use_by', is_food: true, space: 'Fridge', category: 'other' },
+    { name: 'Bag for life', quantity: 1, unit: 'item', expiry_date: null, expiry_kind: 'none', is_food: false, space: null, category: 'other' },
   ] });
 });
 
 test('an unreadable receipt is a clear failure', () => {
   expect(parseReceiptResult({ candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }] }, [])).toEqual({ ok: false, reason: 'unreadable' });
   expect(parseReceiptResult({}, [])).toEqual({ ok: false, reason: 'unreadable' });
+});
+
+test('receipt lines carry a food type and a tidy name; unknown types become other', () => {
+  const body = buildReceiptBody('UERG', 'image/jpeg', '2026-11-29', ['Fridge']);
+  expect(body.contents[0].parts[1].text).toMatch(/never copy the receipt.s abbreviations|never keep capitals/i);
+  expect(body.generationConfig.responseSchema.properties.items.items.properties.category).toBeDefined();
+  const r = parseReceiptResult({ candidates: [{ content: { parts: [{ text: JSON.stringify({ items: [
+    { name: 'Yorkshire Puddings', category: 'bakery' }, { name: 'Mystery', category: 'gadgets' },
+  ] }) }] } }] }, ['Fridge']);
+  expect(r.ok && r.items.map((i) => i.category)).toEqual(['bakery', 'other']);
 });

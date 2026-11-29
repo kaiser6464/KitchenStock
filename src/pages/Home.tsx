@@ -52,7 +52,7 @@ export default function Home(props: { today?: Date }) {
           <ul className="items">
             {putAway.map((i) => (
               <li key={i.id} className="item-row">
-                <div className="item-main"><ItemPhoto src={i.image_url} /><div className="item-name">{i.name}</div></div>
+                <div className="item-main"><ItemPhoto src={i.image_url} category={i.category} /><div className="item-name">{i.name}</div></div>
                 <select aria-label={`Put ${i.name} in`} defaultValue="" onChange={async (e) => { await moveItem(i, e.target.value); load(); }}>
                   <option value="" disabled>Put in…</option>
                   {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

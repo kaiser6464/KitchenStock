@@ -22,7 +22,7 @@ export default function ItemRow({ item, onChange, extra }: { item: Item; onChang
   return (
     <li className="item-row">
       <Link to={`/item/${item.id}`} className="item-main">
-        <ItemPhoto src={item.image_url} />
+        <ItemPhoto src={item.image_url} category={item.category} />
         <div>
           <div className="item-name" data-testid="item-name">{item.name}</div>
           <div className="item-meta"><span className="qty">{qtyLabel(item)}</span> <ExpiryBadge item={item} /></div>

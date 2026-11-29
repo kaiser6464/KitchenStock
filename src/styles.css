@@ -153,3 +153,10 @@ input[type=search] { border-radius: 28px; background: var(--md-surface-high); bo
 label.button { flex-direction: row; flex: none; }
 .receipt-row .tick { width: 24px; height: 24px; min-height: 24px; accent-color: var(--md-primary); flex: none; }
 .receipt-row .qty-input { flex: 0 0 88px; }
+/* Food-type placeholder colours */
+.photo.cat-dairy, .photo.cat-drinks, .photo.cat-frozen { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.photo.cat-meat, .photo.cat-fish, .photo.cat-ready_meals { background: var(--md-error-container); color: var(--md-on-error-container); }
+.photo.cat-veg, .photo.cat-fruit { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.photo.cat-bakery, .photo.cat-breakfast, .photo.cat-desserts, .photo.cat-snacks { background: var(--md-warn-container); color: var(--md-on-warn-container); }
+.photo.cat-tins, .photo.cat-dry_goods, .photo.cat-sauces_spices { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.receipt-row .photo { flex: none; }

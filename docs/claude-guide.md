@@ -16,6 +16,7 @@ App: https://kaiser6464.github.io/KitchenStock/
      - Multipacks and things used whole → counted: crisps ×5 `pack`, biltong ×4 `pack`, sweet potatoes ×2 `item`, beans 1 `tin`, buns 4 `item`.
      - Things portioned out → measured, quantity × pack size: double cream 600 `ml`, butter 500 `g`, oven chips 1.7 `kg`, juice 1.5 `l`, mince 350 `g`.
      - Keep the pack size in the name for counted items (e.g. "Biltong 25g").
+   - **category** (food type, shown as an icon when there's no photo): dairy, meat, fish, veg, fruit, bakery, frozen, tins, dry_goods, snacks, desserts, drinks, ready_meals, sauces_spices, breakfast, other.
 
 ```sql
 insert into kitchen.items (name, quantity, unit, expiry_date, expiry_kind, image_url, source, ocado_order_ref, location_id)

@@ -26,7 +26,7 @@ export async function identifyPhoto(file: File): Promise<Identified> {
 
 export interface ReceiptLine {
   name: string; quantity: number; unit: string; expiry_date: string | null;
-  expiry_kind: 'use_by' | 'best_before' | 'none'; is_food: boolean; space: string | null;
+  expiry_kind: 'use_by' | 'best_before' | 'none'; is_food: boolean; space: string | null; category?: string;
 }
 export type ReceiptResult = { ok: true; items: ReceiptLine[] } | { ok: false; reason: string };
 

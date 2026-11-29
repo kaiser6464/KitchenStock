@@ -23,6 +23,7 @@ export interface Item {
   ocado_order_ref: string | null;
   barcode: string | null;
   needs_identify: boolean;
+  category?: string | null;
   status: ItemStatus;
   created_at: string;
   updated_at: string;

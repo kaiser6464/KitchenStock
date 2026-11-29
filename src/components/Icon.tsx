@@ -16,6 +16,22 @@ import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw'
 import restaurantmenuFill from '@material-symbols/svg-400/rounded/restaurant-fill.svg?raw';
 import settingsFill from '@material-symbols/svg-400/rounded/settings-fill.svg?raw';
 
+import i_ac_unit from '@material-symbols/svg-400/rounded/ac_unit.svg?raw';
+import i_bakery_dining from '@material-symbols/svg-400/rounded/bakery_dining.svg?raw';
+import i_breakfast_dining from '@material-symbols/svg-400/rounded/breakfast_dining.svg?raw';
+import i_cookie from '@material-symbols/svg-400/rounded/cookie.svg?raw';
+import i_eco from '@material-symbols/svg-400/rounded/eco.svg?raw';
+import i_egg from '@material-symbols/svg-400/rounded/egg.svg?raw';
+import i_icecream from '@material-symbols/svg-400/rounded/icecream.svg?raw';
+import i_kebab_dining from '@material-symbols/svg-400/rounded/kebab_dining.svg?raw';
+import i_local_drink from '@material-symbols/svg-400/rounded/local_drink.svg?raw';
+import i_lunch_dining from '@material-symbols/svg-400/rounded/lunch_dining.svg?raw';
+import i_nutrition from '@material-symbols/svg-400/rounded/nutrition.svg?raw';
+import i_rice_bowl from '@material-symbols/svg-400/rounded/rice_bowl.svg?raw';
+import i_set_meal from '@material-symbols/svg-400/rounded/set_meal.svg?raw';
+import i_skillet from '@material-symbols/svg-400/rounded/skillet.svg?raw';
+import i_soup_kitchen from '@material-symbols/svg-400/rounded/soup_kitchen.svg?raw';
+
 // Only the icons the app uses, bundled as tiny inline SVGs (no 5 MB icon font).
 const ICONS: Record<string, string> = {
   add: add,
@@ -31,6 +47,21 @@ const ICONS: Record<string, string> = {
   checklist: checklist,
   grocery: grocery,
   receipt_long: receiptlong,
+  ac_unit: i_ac_unit,
+  bakery_dining: i_bakery_dining,
+  breakfast_dining: i_breakfast_dining,
+  cookie: i_cookie,
+  eco: i_eco,
+  egg: i_egg,
+  icecream: i_icecream,
+  kebab_dining: i_kebab_dining,
+  local_drink: i_local_drink,
+  lunch_dining: i_lunch_dining,
+  nutrition: i_nutrition,
+  rice_bowl: i_rice_bowl,
+  set_meal: i_set_meal,
+  skillet: i_skillet,
+  soup_kitchen: i_soup_kitchen,
   'home-fill': homeFill,
   'kitchen-fill': kitchenFill,
   'restaurant_menu-fill': restaurantmenuFill,
