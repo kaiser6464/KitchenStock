@@ -5,7 +5,7 @@ import { vi, beforeEach } from 'vitest';
 import { item, loc } from './fixtures';
 
 const m = vi.hoisted(() => ({
-  listLocations: vi.fn(), listItems: vi.fn(), saveItem: vi.fn(), getItem: vi.fn(), setItemPhoto: vi.fn(),
+  listLocations: vi.fn(), listItems: vi.fn(), saveItem: vi.fn(), createItem: vi.fn(), getItem: vi.fn(), setItemPhoto: vi.fn(),
   currentMealPlan: vi.fn(), moveItem: vi.fn(), useAmount: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
   saveLocation: vi.fn(), deleteLocation: vi.fn(), reorderLocations: vi.fn(),
 }));
@@ -37,6 +37,7 @@ beforeEach(() => {
   m.currentMealPlan.mockResolvedValue(null);
   m.saveItem.mockResolvedValue({ id: 'new1', name: 'x' });
   ph.upload.mockResolvedValue('storage:new1.jpg');
+  m.createItem.mockImplementation(async (i: object) => i);
   globalThis.URL.createObjectURL = vi.fn(() => 'blob:x');
   globalThis.URL.revokeObjectURL = vi.fn();
 });
@@ -94,8 +95,7 @@ test('photo: not recognised → saved to To identify with the photo', async () =
   const { container } = flow('/add/photo?space=tin-cupboard');
   await snap(container);
   expect(await screen.findByText(/saved to “to identify”/i)).toBeInTheDocument();
-  expect(m.saveItem).toHaveBeenCalledWith(expect.objectContaining({ name: 'Unidentified item', needs_identify: true, location_id: 'l8' }));
-  await waitFor(() => expect(m.setItemPhoto).toHaveBeenCalledWith('new1', 'storage:new1.jpg'));
+  expect(m.createItem).toHaveBeenCalledWith(expect.objectContaining({ name: 'Unidentified item', needs_identify: true, location_id: 'l8', image_url: 'storage:new1.jpg' }));
 });
 
 test('home lists items waiting to be identified', async () => {

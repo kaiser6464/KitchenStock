@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import LoadError from '../components/LoadError';
+import Icon from '../components/Icon';
 import { useSession } from '../auth/AuthGate';
 import { formatUkLocal } from '../lib/dates';
 import { deleteLocation, listLocations, reorderLocations, saveLocation } from '../lib/stock';
@@ -73,8 +74,8 @@ export default function Settings() {
                 onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== s.name) safely(() => saveLocation({ id: s.id, name: v }))(); }} />
               <span className="muted small">{s.last_stocktake_at ? `Checked ${formatUkLocal(s.last_stocktake_at)}` : 'Not checked yet'}</span>
               <div className="row">
-                <button className="icon-btn" aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}><span className="material-symbols-rounded">arrow_upward</span></button>
-                <button className="icon-btn" aria-label={`Move ${s.name} down`} onClick={() => move(i, 1)}><span className="material-symbols-rounded">arrow_downward</span></button>
+                <button className="icon-btn" aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}><Icon name="arrow_upward" /></button>
+                <button className="icon-btn" aria-label={`Move ${s.name} down`} onClick={() => move(i, 1)}><Icon name="arrow_downward" /></button>
                 {nfcOk && <button className="primary" aria-label={`Write sticker for ${s.name}`} onClick={() => write(s)}>Write sticker</button>}
                 <button aria-label={`Copy NFC link for ${s.name}`} onClick={() => copy(s)}>{copied === s.id ? 'Copied!' : 'NFC link'}</button>
                 <button aria-label={`Delete ${s.name}`} className="danger" onClick={() => remove(s)}>Delete</button>

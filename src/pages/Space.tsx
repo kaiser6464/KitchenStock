@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LoadError from '../components/LoadError';
+import Icon from '../components/Icon';
 import ItemRow from '../components/ItemRow';
 import { listItems, listLocations } from '../lib/stock';
 import type { Item, Location } from '../lib/types';
@@ -37,7 +38,7 @@ export default function Space() {
       <header className="page-head">
         <h1>{space.name}</h1>
         <div className="row">
-          <Link className="button" to={`/stocktake/${space.slug}`}><span className="material-symbols-rounded">checklist</span>Stock take</Link>
+          <Link className="button" to={`/stocktake/${space.slug}`}><Icon name="checklist" />Stock take</Link>
         </div>
       </header>
       {items.length === 0 ? (

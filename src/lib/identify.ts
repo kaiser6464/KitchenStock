@@ -16,7 +16,8 @@ export async function identifyPhoto(file: File): Promise<Identified> {
   try {
     const image = await toBase64(await shrink(file));
     const { data, error } = await supabase.functions.invoke('identify-item', { body: { image } });
-    if (error || !data) return { ok: false, reason: 'offline' };
+    if (error) return { ok: false, reason: error.name === 'FunctionsFetchError' ? 'offline' : 'service' };
+    if (!data) return { ok: false, reason: 'service' };
     return data as Identified;
   } catch {
     return { ok: false, reason: 'offline' };

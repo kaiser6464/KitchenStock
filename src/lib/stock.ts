@@ -77,6 +77,13 @@ export async function saveItem(i: Partial<Item> & { name: string }): Promise<Ite
   return data;
 }
 
+// Insert with a client-chosen id, so a retry after a failed photo upload never makes a duplicate.
+export async function createItem(i: Partial<Item> & { id: string; name: string }): Promise<Item> {
+  const data = check(await supabase.from('items').upsert({ source: 'manual', ...i }, { onConflict: 'id', ignoreDuplicates: true }).select().maybeSingle()) as Item | null;
+  if (data) await logEvent(i.id, 'added', i.quantity ?? 1);
+  return data ?? ({ ...i } as Item);
+}
+
 export async function setQuantity(item: Item, qty: number): Promise<Item> {
   const q = Math.max(0, qty);
   if (q === 0) return updateItem(item, { quantity: 0, status: 'finished' }, 'finished');

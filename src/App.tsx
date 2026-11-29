@@ -34,10 +34,10 @@ export default function App() {
           </main>
           <AddSheet />
           <nav className="navbar">
-            <NavLink to="/" end><span className="pill"><Icon name="home" /></span><span>Home</span></NavLink>
-            <NavLink to="/stock"><span className="pill"><Icon name="kitchen" /></span><span>Stock</span></NavLink>
-            <NavLink to="/plan"><span className="pill"><Icon name="restaurant_menu" /></span><span>Plan</span></NavLink>
-            <NavLink to="/settings"><span className="pill"><Icon name="settings" /></span><span>Settings</span></NavLink>
+            <NavLink to="/" end>{({ isActive }) => (<><span className="pill"><Icon name="home" filled={isActive} /></span><span>Home</span></>)}</NavLink>
+            <NavLink to="/stock">{({ isActive }) => (<><span className="pill"><Icon name="kitchen" filled={isActive} /></span><span>Stock</span></>)}</NavLink>
+            <NavLink to="/plan">{({ isActive }) => (<><span className="pill"><Icon name="restaurant_menu" filled={isActive} /></span><span>Plan</span></>)}</NavLink>
+            <NavLink to="/settings">{({ isActive }) => (<><span className="pill"><Icon name="settings" filled={isActive} /></span><span>Settings</span></>)}</NavLink>
           </nav>
         </div>
       </AuthGate>
