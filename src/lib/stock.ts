@@ -23,7 +23,7 @@ async function logEvent(itemId: string, action: EventAction, amount: number | nu
 async function updateItem(item: Item, patch: Partial<Item>, action: EventAction, amount: number | null = null): Promise<Item> {
   const data = check(await supabase.from('items').update(patch).eq('id', item.id).select().single());
   await logEvent(item.id, action, amount);
-  return { ...item, ...(data as object), ...patch } as Item;
+  return { ...item, ...(data as unknown as object), ...patch } as Item;
 }
 
 // Locations

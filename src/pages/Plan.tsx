@@ -1,1 +1,24 @@
-export default function Plan() { return <h1>Plan</h1>; }
+import { useEffect, useState } from 'react';
+import MealPlanWeek from '../components/MealPlanWeek';
+import { currentMealPlan } from '../lib/stock';
+import type { MealPlan } from '../lib/types';
+
+export default function Plan({ today = new Date() }: { today?: Date }) {
+  const [plan, setPlan] = useState<MealPlan | null | undefined>(undefined);
+  useEffect(() => { currentMealPlan(today).then(setPlan); }, [today]);
+  if (plan === undefined) return <p className="muted">Loading…</p>;
+  if (plan === null) return (<section><h1>Meal plan</h1><p className="muted">No plan yet — ask Claude to plan this week.</p></section>);
+  return (
+    <section className="stack">
+      <h1>Meal plan</h1>
+      {plan.notes && <p className="muted">{plan.notes}</p>}
+      <MealPlanWeek plan={plan} today={today} />
+      {plan.shopping_list.length > 0 && (
+        <div className="card">
+          <h2>Shopping list</h2>
+          <ul className="shopping">{plan.shopping_list.map((s) => <li key={s}>{s}</li>)}</ul>
+        </div>
+      )}
+    </section>
+  );
+}
