@@ -21,18 +21,25 @@ export default function Settings() {
   const [copied, setCopied] = useState<string | null>(null);
   const [nfcOk] = useState(canWriteNfc);
   const appUpdate = useAppUpdate();
-  const [nfcMsg, setNfcMsg] = useState<string | null>(null);
+  type Nfc = { space: Location; state: 'waiting' | 'done' | 'error'; msg?: string; ctrl: AbortController };
+  const [nfc, setNfc] = useState<Nfc | null>(null);
   async function write(s: Location) {
-    setNfcMsg(`Hold your phone to the ${s.name} sticker…`);
+    const ctrl = new AbortController();
+    setNfc({ space: s, state: 'waiting', ctrl });
     try {
-      await writeSticker(NFC_BASE + s.slug);
+      await writeSticker(NFC_BASE + s.slug, ctrl.signal);
       navigator.vibrate?.(80);
-      setNfcMsg(`Sticker written for ${s.name}. Tap it to try it.`);
+      setNfc((n) => (n?.ctrl === ctrl ? { ...n, state: 'done' } : n));
     } catch (e) {
       const err = e as Error;
-      setNfcMsg(err.name === 'AbortError' ? 'Timed out — tap Write sticker and hold the phone to it again.' : err.name === 'NotAllowedError' ? 'NFC permission was declined. Allow NFC for this app in Chrome settings.' : `Couldn’t write: ${err.message}`);
+      const msg = err.name === 'AbortError' ? 'Nothing was written. Tap Try again and hold the phone to the sticker.'
+        : err.name === 'NotAllowedError' ? 'NFC permission was declined. Allow NFC for this app in Chrome’s site settings.'
+        : err.name === 'NotSupportedError' ? 'This sticker can’t be written. It may be locked or not an NFC (NDEF) sticker.'
+        : `Couldn’t write: ${err.message}`;
+      setNfc((n) => (n?.ctrl === ctrl ? { ...n, state: 'error', msg } : n));
     }
   }
+  const closeNfc = () => { nfc?.ctrl.abort(); setNfc(null); };
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     try { setSpaces(await listLocations()); setError(null); } catch (e) { setError((e as Error).message); }
@@ -100,13 +107,27 @@ export default function Settings() {
           </select>
           <button type="submit" className="primary">Add space</button>
         </form>
-        {nfcMsg && <p className="notice" role="status">{nfcMsg}</p>}
         {nfcOk ? (
           <p className="muted small">Tap “Write sticker”, then hold the back of your phone to the sticker until it buzzes.</p>
         ) : (
           <p className="muted small">To write stickers from here, open the app in Chrome on Android. Or tap “NFC link” and use the NFC Tools app: Write → Add a record → URL → paste.</p>
         )}
       </div>
+      {nfc && (
+        <div className="scrim" onClick={closeNfc}>
+          <div className="sheet nfc-sheet" role="dialog" aria-label="Write sticker" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" />
+            <div className={`nfc-icon ${nfc.state}`}><Icon name={nfc.state === 'done' ? 'check' : nfc.state === 'error' ? 'error' : 'nfc'} /></div>
+            {nfc.state === 'waiting' && <><h2>Ready to write</h2><p>Hold the back of your phone to the {nfc.space.name} sticker.</p></>}
+            {nfc.state === 'done' && <><h2>Done</h2><p>Sticker written for {nfc.space.name}. Tap it to try it.</p></>}
+            {nfc.state === 'error' && <><h2>Didn’t work</h2><p>{nfc.msg}</p></>}
+            <div className="stack">
+              {nfc.state === 'error' && <button className="primary big" onClick={() => write(nfc.space)}>Try again</button>}
+              <button className={nfc.state === 'done' ? 'primary big' : 'big'} onClick={closeNfc}>{nfc.state === 'done' ? 'Done' : 'Cancel'}</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="card">
         <p className="muted small">Signed in as {email}</p>
         <p className="muted small">Version {WEB_VERSION}{installedAppVersion() ? ` · Android app ${installedAppVersion()}` : ''}</p>

@@ -168,3 +168,11 @@ label.button { flex-direction: row; flex: none; }
 .whats-new p { margin: 2px 0 0; }
 .wn-icon { width: 40px; height: 40px; border-radius: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); display: flex; align-items: center; justify-content: center; flex: none; }
 .update-card { width: 100%; justify-content: flex-start; text-align: left; gap: 16px; min-height: 72px; background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 16px; }
+.nfc-sheet { text-align: center; }
+.nfc-sheet p { margin: 0 0 20px; }
+.nfc-icon { width: 72px; height: 72px; border-radius: 36px; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.nfc-icon .icon { width: 40px; height: 40px; }
+.nfc-icon.waiting { animation: pulse 1.4s ease-in-out infinite; }
+.nfc-icon.done { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.nfc-icon.error { background: var(--md-error-container); color: var(--md-on-error-container); }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }

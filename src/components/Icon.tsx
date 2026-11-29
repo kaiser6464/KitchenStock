@@ -11,6 +11,9 @@ import arrowdownward from '@material-symbols/svg-400/rounded/arrow_downward.svg?
 import checklist from '@material-symbols/svg-400/rounded/checklist.svg?raw';
 import receiptlong from '@material-symbols/svg-400/rounded/receipt_long.svg?raw';
 import download from '@material-symbols/svg-400/rounded/download.svg?raw';
+import nfcI from '@material-symbols/svg-400/rounded/nfc.svg?raw';
+import checkI from '@material-symbols/svg-400/rounded/check_circle.svg?raw';
+import errorI from '@material-symbols/svg-400/rounded/error.svg?raw';
 import grocery from '@material-symbols/svg-400/rounded/grocery.svg?raw';
 import homeFill from '@material-symbols/svg-400/rounded/home-fill.svg?raw';
 import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw';
@@ -47,6 +50,9 @@ const ICONS: Record<string, string> = {
   arrow_downward: arrowdownward,
   checklist: checklist,
   grocery: grocery,
+  nfc: nfcI,
+  check: checkI,
+  error: errorI,
   download: download,
   receipt_long: receiptlong,
   ac_unit: i_ac_unit,

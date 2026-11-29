@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi, beforeEach } from 'vitest';
@@ -111,8 +111,25 @@ test('settings writes a sticker when the phone supports it', async () => {
   m.listLocations.mockResolvedValue([loc({ id: 'l9', name: 'Bread Bin', slug: 'bread-bin' })]);
   render(<MemoryRouter><Settings /></MemoryRouter>);
   await userEvent.click(await screen.findByRole('button', { name: /write sticker for bread bin/i }));
-  expect(nfc.writeSticker).toHaveBeenCalledWith('https://kaiser6464.github.io/KitchenStock/#/c/bread-bin');
-  expect(await screen.findByText(/sticker written for bread bin/i)).toBeInTheDocument();
+  expect(nfc.writeSticker).toHaveBeenCalledWith('https://kaiser6464.github.io/KitchenStock/#/c/bread-bin', expect.any(AbortSignal));
+  const sheet = await screen.findByRole('dialog', { name: /write sticker/i });
+  expect(within(sheet).getByText(/sticker written for bread bin/i)).toBeInTheDocument();
+  await userEvent.click(within(sheet).getByRole('button', { name: /done/i }));
+  expect(screen.queryByRole('dialog', { name: /write sticker/i })).not.toBeInTheDocument();
+});
+
+test('while writing, a sheet says what to do and Cancel stops it', async () => {
+  nfc.canWriteNfc.mockReturnValue(true);
+  let signal!: AbortSignal;
+  nfc.writeSticker.mockImplementation((_u: string, s: AbortSignal) => { signal = s; return new Promise(() => {}); });
+  m.listLocations.mockResolvedValue([loc({ id: 'l9', name: 'Bread Bin', slug: 'bread-bin' })]);
+  render(<MemoryRouter><Settings /></MemoryRouter>);
+  await userEvent.click(await screen.findByRole('button', { name: /write sticker for bread bin/i }));
+  const sheet = await screen.findByRole('dialog', { name: /write sticker/i });
+  expect(within(sheet).getByText(/hold the back of your phone to the bread bin sticker/i)).toBeInTheDocument();
+  await userEvent.click(within(sheet).getByRole('button', { name: /cancel/i }));
+  expect(signal.aborted).toBe(true);
+  expect(screen.queryByRole('dialog', { name: /write sticker/i })).not.toBeInTheDocument();
 });
 
 test('settings explains when stickers can’t be written here', async () => {
