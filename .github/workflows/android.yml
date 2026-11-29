@@ -3,7 +3,7 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths: ['android/version.txt']
+    paths: ['android/version.txt', '.github/workflows/android.yml']
   workflow_dispatch:
     inputs:
       version:
@@ -27,7 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" | tail -3
+          test -n "$ANDROID_HOME" || { echo 'No Android SDK on this runner'; exit 1; }
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
