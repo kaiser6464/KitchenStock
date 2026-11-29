@@ -83,9 +83,16 @@ export async function setQuantity(item: Item, qty: number): Promise<Item> {
   return updateItem(item, { quantity: q }, 'edited', q);
 }
 
-export async function useOne(item: Item): Promise<Item> {
-  if (item.quantity <= 1) return updateItem(item, { quantity: 0, status: 'finished' }, 'finished');
-  return updateItem(item, { quantity: item.quantity - 1 }, 'used', 1);
+// Subtracts in the database so two people tapping at once never lose a tap.
+export async function useAmount(item: Item, amount: number): Promise<Item> {
+  const data = check(await supabase.rpc('use_amount', { p_item: item.id, p_amount: amount })) as Item;
+  return { ...item, ...data };
+}
+
+export const useOne = (item: Item) => useAmount(item, 1);
+
+export async function setItemPhoto(id: string, imageUrl: string | null): Promise<void> {
+  check(await supabase.from('items').update({ image_url: imageUrl }).eq('id', id));
 }
 
 export const markFinished = (item: Item) => updateItem(item, { status: 'finished' }, 'finished');

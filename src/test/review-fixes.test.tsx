@@ -7,7 +7,7 @@ import { item, loc } from './fixtures';
 const m = vi.hoisted(() => ({
   listLocations: vi.fn(), listItems: vi.fn(), currentMealPlan: vi.fn(), saveItem: vi.fn(),
   setQuantity: vi.fn(), markStocktaken: vi.fn(), getItem: vi.fn(), moveItem: vi.fn(),
-  useOne: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
+  useAmount: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
 }));
 vi.mock('../lib/stock', () => m);
 const upload = vi.hoisted(() => vi.fn());

@@ -9,7 +9,7 @@ vi.mock('../lib/stock', () => ({
   listLocations: vi.fn().mockResolvedValue([loc({})]),
   listItems: (...a: unknown[]) => listItems(...a),
   currentMealPlan: (...a: unknown[]) => currentMealPlan(...a),
-  moveItem: vi.fn(), useOne: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
+  moveItem: vi.fn(), useAmount: vi.fn(), markFinished: vi.fn(), markBinned: vi.fn(),
 }));
 vi.mock('../lib/photos', () => ({ resolvePhotoUrl: async () => null }));
 import Home from './Home';

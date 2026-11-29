@@ -9,7 +9,7 @@ const listItems = vi.fn();
 vi.mock('../lib/stock', () => ({
   listLocations: vi.fn().mockResolvedValue([loc({}), loc({ id: 'l2', name: 'Bread Bin', slug: 'bread-bin' })]),
   listItems: (...a: unknown[]) => listItems(...a),
-  useOne: (...a: unknown[]) => useOne(...a),
+  useAmount: (...a: unknown[]) => useOne(...a),
   markFinished: vi.fn(), markBinned: vi.fn(),
 }));
 vi.mock('../lib/photos', () => ({ resolvePhotoUrl: async () => null }));
@@ -30,7 +30,7 @@ test('lists the space items in the order given and −1 uses one', async () => {
   expect(names).toEqual(['Cream', 'Butter']);
   expect(listItems).toHaveBeenCalledWith({ locationId: 'l1' });
   await userEvent.click(screen.getAllByRole('button', { name: /use one/i })[0]);
-  expect(useOne).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  expect(useOne).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }), 1);
 });
 
 test('unknown sticker slug shows a friendly message', async () => {

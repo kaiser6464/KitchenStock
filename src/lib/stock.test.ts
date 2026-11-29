@@ -19,8 +19,10 @@ function builder(table: string) {
   };
   return b;
 }
+const rpc = vi.hoisted(() => vi.fn());
 vi.mock('./supabase', () => ({
   supabase: {
+    rpc,
     from: (t: string) => builder(t),
     auth: { getUser: async () => ({ data: { user: { email: 'philparker32@gmail.com' } } }) },
   },
@@ -39,16 +41,12 @@ beforeEach(() => { calls.length = 0; });
 const updates = () => calls.filter((c) => c.table === 'items' && c.op === 'update').map((c) => c.payload);
 const events = () => calls.filter((c) => c.table === 'item_events').map((c) => c.payload as any);
 
-test('useOne on the last one finishes the item', async () => {
-  await useOne({ ...base, quantity: 1 });
-  expect(updates()).toEqual([{ quantity: 0, status: 'finished' }]);
-  expect(events()[0]).toMatchObject({ item_id: 'i1', action: 'finished', by_email: 'philparker32@gmail.com' });
-});
-
-test('useOne with several left just decrements', async () => {
-  await useOne({ ...base, quantity: 3 });
-  expect(updates()).toEqual([{ quantity: 2 }]);
-  expect(events()[0]).toMatchObject({ action: 'used', amount: 1 });
+test('useOne subtracts 1 in the database (no lost taps)', async () => {
+  rpc.mockResolvedValueOnce({ data: { id: 'i1', quantity: 0, status: 'finished' }, error: null });
+  const r = await useOne({ ...base, quantity: 1 });
+  expect(rpc).toHaveBeenCalledWith('use_amount', { p_item: 'i1', p_amount: 1 });
+  expect(updates()).toEqual([]);
+  expect(r.status).toBe('finished');
 });
 
 test('setQuantity never goes negative and 0 finishes', async () => {
@@ -73,4 +71,11 @@ test('I1: new spaces get a slug', async () => {
   await saveLocation({ name: 'Cereal Cupboard' });
   const ins = calls.find((c) => c.table === 'locations' && c.op === 'insert');
   expect(ins?.payload).toMatchObject({ name: 'Cereal Cupboard', slug: 'cereal-cupboard' });
+});
+
+import { useAmount } from './stock';
+test('useAmount calls the database function', async () => {
+  rpc.mockResolvedValueOnce({ data: { id: 'i1', quantity: 2 }, error: null });
+  await useAmount(base, 1);
+  expect(rpc).toHaveBeenCalledWith('use_amount', { p_item: 'i1', p_amount: 1 });
 });
