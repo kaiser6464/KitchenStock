@@ -46,6 +46,8 @@ Two users, both on Android: Phil (philparker32@gmail.com) and Bethany (bethanypa
 - **NFC:** each sticker holds a URL such as `…/KitchenStock/#/c/fridge`. Tapping opens that space's screen. In the APK, Android app links make the same stickers open the app.
 - **Ocado import:** after each delivery, Claude opens the order page in the browser, reads items, quantities, expiry dates and product image URLs, and inserts them. Items land in a **"To put away"** inbox with a guessed space (frozen → freezer, chilled → fridge, salad/veg → salad drawer, etc.). Whoever unpacks confirms or moves them with a tap.
 - **Photos:** Ocado items use the product image URL from the order page. Own photos are taken or chosen on the phone, shrunk to 800px, and stored in a private Supabase Storage bucket. _(Claude's call on size and storage.)_
+- **Units (added 29 Nov):** a fixed list. Counted units (item, pack, tin, jar, bottle, bag, box, slice, portion) get a −1 button. Measured units (g, kg, ml, l) get "Use some": ¼, ½, All, or a typed amount (g↔kg and ml↔l accepted). Amounts are subtracted in the database, so simultaneous taps are never lost.
+- **Stickers always land on their space:** if a sticker is tapped while signed out, the space is remembered and opened straight after sign-in.
 - **Meal plans:** Claude writes the weekly plan into the database and the app shows it. The plan covers Phil's carnivore meals (~1500 kcal/day, no fish, varied) and Bethany's vegetarian weekday dinners (20–30 min, no aubergine or tofu), built around soonest-expiring stock. Each meal lists the stock items it uses. Shopping gaps are listed alongside.
 
 ## Data model
