@@ -50,16 +50,19 @@ export default function ItemForm({ today = new Date() }: { today?: Date }) {
       const saved = await saveItem({
         ...(existing ? { id: existing.id } : {}),
         name: name.trim(),
-        quantity: Math.max(0, quantity),
+        quantity: Math.max(0, quantity || 0),
+        status: (quantity || 0) > 0 ? 'in_stock' : 'finished',
         unit: unit.trim() || 'item',
         location_id: locationId || null,
         expiry_kind: expiry ? expiryKind : 'none',
         expiry_date: expiry || null,
         image_url: imageUrl,
       });
+      setExisting(saved);
       if (photo) {
         const path = await uploadItemPhoto(saved.id, photo);
         await saveItem({ id: saved.id, name: saved.name, image_url: path });
+        setPhoto(null); setImageUrl(path);
       }
       nav(-1);
     } catch (err) {

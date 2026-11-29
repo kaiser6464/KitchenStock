@@ -32,9 +32,10 @@ export async function listLocations(): Promise<Location[]> {
 }
 
 export async function saveLocation(l: Partial<Location> & { name: string }): Promise<Location> {
-  const row = { ...l, slug: l.slug ?? slugify(l.name) };
-  if (l.id) return check(await supabase.from('locations').update(row).eq('id', l.id).select().single());
-  return check(await supabase.from('locations').insert(row).select().single());
+  // Slugs are fixed at creation so NFC stickers keep working after a rename.
+  if (l.id) return check(await supabase.from('locations').update(l).eq('id', l.id).select().single());
+  const slug = l.slug ?? (slugify(l.name) || `space-${Date.now()}`);
+  return check(await supabase.from('locations').insert({ ...l, slug }).select().single());
 }
 
 export async function deleteLocation(id: string): Promise<void> {

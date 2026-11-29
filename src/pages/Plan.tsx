@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import LoadError from '../components/LoadError';
 import MealPlanWeek from '../components/MealPlanWeek';
 import { currentMealPlan } from '../lib/stock';
 import type { MealPlan } from '../lib/types';
 
-export default function Plan({ today = new Date() }: { today?: Date }) {
+export default function Plan(props: { today?: Date }) {
+  const [today] = useState(() => props.today ?? new Date());
   const [plan, setPlan] = useState<MealPlan | null | undefined>(undefined);
-  useEffect(() => { currentMealPlan(today).then(setPlan); }, [today]);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => {
+    setError(null);
+    currentMealPlan(today).then(setPlan, (e: Error) => setError(e.message));
+  }, [today]);
+  useEffect(() => { load(); }, [load]);
+  if (error) return <LoadError error={error} onRetry={load} />;
   if (plan === undefined) return <p className="muted">Loading…</p>;
   if (plan === null) return (<section><h1>Meal plan</h1><p className="muted">No plan yet — ask Claude to plan this week.</p></section>);
   return (

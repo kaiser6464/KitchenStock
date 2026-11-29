@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import LoadError from '../components/LoadError';
 import ItemRow from '../components/ItemRow';
 import { listItems, listLocations } from '../lib/stock';
 import type { Item, Location } from '../lib/types';
@@ -8,9 +9,12 @@ export default function Stock() {
   const [spaces, setSpaces] = useState<Location[]>([]);
   const [q, setQ] = useState('');
   const [space, setSpace] = useState('all');
+  const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const [its, ls] = await Promise.all([listItems(), listLocations()]);
-    setItems(its); setSpaces(ls);
+    try {
+      const [its, ls] = await Promise.all([listItems(), listLocations()]);
+      setItems(its); setSpaces(ls); setError(null);
+    } catch (e) { setError((e as Error).message); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -18,6 +22,7 @@ export default function Stock() {
     i.name.toLowerCase().includes(q.trim().toLowerCase()) &&
     (space === 'all' || (space === 'none' ? i.location_id === null : i.location_id === space)));
 
+  if (error) return <LoadError error={error} onRetry={load} />;
   return (
     <section className="stack">
       <h1>All stock</h1>

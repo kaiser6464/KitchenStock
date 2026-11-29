@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import LoadError from '../components/LoadError';
 import { useSession } from '../auth/AuthGate';
 import { formatUk } from '../lib/dates';
 import { deleteLocation, listLocations, reorderLocations, saveLocation } from '../lib/stock';
@@ -13,31 +14,39 @@ export default function Settings() {
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<LocationKind>('cupboard');
   const [copied, setCopied] = useState<string | null>(null);
-  const load = useCallback(async () => setSpaces(await listLocations()), []);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try { setSpaces(await listLocations()); setError(null); } catch (e) { setError((e as Error).message); }
+  }, []);
+  const safely = (fn: () => Promise<unknown>) => async () => {
+    try { await fn(); } catch (e) { window.alert(`That didn't save: ${(e as Error).message}`); }
+    load();
+  };
   useEffect(() => { load(); }, [load]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!newName.trim()) return;
-    await saveLocation({ name: newName.trim(), kind: newKind, sort_order: spaces.length + 1 });
-    setNewName(''); load();
+    await safely(() => saveLocation({ name: newName.trim(), kind: newKind, sort_order: spaces.length + 1 }))();
+    setNewName('');
   }
   async function move(idx: number, dir: -1 | 1) {
     const ids = spaces.map((s) => s.id);
     const j = idx + dir;
     if (j < 0 || j >= ids.length) return;
     [ids[idx], ids[j]] = [ids[j], ids[idx]];
-    await reorderLocations(ids); load();
+    await safely(() => reorderLocations(ids))();
   }
   async function remove(s: Location) {
     if (!window.confirm(`Delete ${s.name}? Items in here will move to To put away.`)) return;
-    await deleteLocation(s.id); load();
+    await safely(() => deleteLocation(s.id))();
   }
   async function copy(s: Location) {
     await navigator.clipboard.writeText(NFC_BASE + s.slug);
     setCopied(s.id); setTimeout(() => setCopied(null), 2000);
   }
 
+  if (error) return <LoadError error={error} onRetry={load} />;
   return (
     <section className="stack">
       <h1>Settings</h1>
@@ -47,7 +56,7 @@ export default function Settings() {
           {spaces.map((s, i) => (
             <li key={s.id} className="space-row">
               <input aria-label={`Name of ${s.name}`} defaultValue={s.name}
-                onBlur={async (e) => { const v = e.target.value.trim(); if (v && v !== s.name) { await saveLocation({ id: s.id, name: v }); load(); } }} />
+                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== s.name) safely(() => saveLocation({ id: s.id, name: v }))(); }} />
               <span className="muted small">{s.last_stocktake_at ? `Checked ${formatUk(s.last_stocktake_at.slice(0, 10))}` : 'Not checked yet'}</span>
               <div className="row">
                 <button aria-label={`Move ${s.name} up`} onClick={() => move(i, -1)}>↑</button>

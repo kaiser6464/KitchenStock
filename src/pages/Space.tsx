@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import LoadError from '../components/LoadError';
 import ItemRow from '../components/ItemRow';
 import { listItems, listLocations } from '../lib/stock';
 import type { Item, Location } from '../lib/types';
@@ -8,15 +9,19 @@ export default function Space() {
   const { slug } = useParams();
   const [space, setSpace] = useState<Location | null | undefined>(undefined);
   const [items, setItems] = useState<Item[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const found = (await listLocations()).find((l) => l.slug === slug) ?? null;
-    setSpace(found);
-    if (found) setItems(await listItems({ locationId: found.id }));
+    try {
+      const found = (await listLocations()).find((l) => l.slug === slug) ?? null;
+      if (found) setItems(await listItems({ locationId: found.id }));
+      setSpace(found); setError(null);
+    } catch (e) { setError((e as Error).message); }
   }, [slug]);
 
   useEffect(() => { load(); }, [load]);
 
+  if (error) return <LoadError error={error} onRetry={load} />;
   if (space === undefined) return <p className="muted">Loading…</p>;
   if (space === null)
     return (

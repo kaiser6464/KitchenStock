@@ -15,19 +15,29 @@ export default function StockTake() {
   const [qaQty, setQaQty] = useState(1);
   const [qaExpiry, setQaExpiry] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     listLocations().then((ls) => setSpaces(slug ? ls.filter((l) => l.slug === slug) : ls));
   }, [slug]);
 
   const space = spaces?.[idx];
-  const loadItems = useCallback(async () => {
-    if (!space) return;
-    const its = await listItems({ locationId: space.id });
-    setItems(its);
-    setCounts(Object.fromEntries(its.map((i) => [i.id, i.quantity])));
-  }, [space]);
-  useEffect(() => { loadItems(); }, [loadItems]);
+  const spaceId = space?.id;
+  // Load a space's items. keepCounts preserves numbers already adjusted (e.g. after a quick-add).
+  const loadItems = useCallback(async (keepCounts = false) => {
+    if (!spaceId) return;
+    try {
+      const its = await listItems({ locationId: spaceId });
+      if (spaceRef.current !== spaceId) return; // a newer space is showing
+      setItems(its);
+      setCounts((prev) => Object.fromEntries(its.map((i) => [i.id, keepCounts && i.id in prev ? prev[i.id] : i.quantity])));
+      setLoadedFor(spaceId);
+    } catch (e) { setError((e as Error).message); }
+  }, [spaceId]);
+  const spaceRef = useRef<string | undefined>(undefined);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  useEffect(() => { spaceRef.current = spaceId; setItems([]); setCounts({}); setLoadedFor(null); loadItems(); }, [spaceId, loadItems]);
 
   if (spaces === null) return <p className="muted">Loading…</p>;
   if (!space) return (<div className="centre"><h1>Space not found</h1><Link to="/">Go home</Link></div>);
@@ -38,13 +48,13 @@ export default function StockTake() {
   async function quickAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!qaName.trim() || !space) return;
-    await saveItem({
-      name: qaName.trim(), quantity: Math.max(0, qaQty) || 1, location_id: space.id, source: 'manual',
+    try { await saveItem({
+      name: qaName.trim(), quantity: Math.max(1, qaQty || 1), location_id: space.id, source: 'manual',
       expiry_date: qaExpiry || null, expiry_kind: qaExpiry ? 'best_before' : 'none',
-    });
+    }); } catch (err) { setError((err as Error).message); return; }
     setQaName(''); setQaQty(1); setQaExpiry('');
     nameRef.current?.focus();
-    loadItems();
+    loadItems(true);
   }
 
   async function saveSpace() {
@@ -56,9 +66,18 @@ export default function StockTake() {
   }
 
   async function next() {
-    await saveSpace();
-    if (isLast) nav(slug ? `/c/${slug}` : '/');
-    else setIdx(idx + 1);
+    if (busy || loadedFor !== space!.id) return;
+    setBusy(true);
+    try {
+      await saveSpace();
+      setError(null);
+      if (isLast) nav(slug ? `/c/${slug}` : '/');
+      else setIdx(idx + 1);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -89,7 +108,8 @@ export default function StockTake() {
           <button type="submit" className="primary">Add</button>
         </div>
       </form>
-      <button className="primary big" onClick={next}>{isLast ? 'Finish' : 'Next space'}</button>
+      {error && <p className="error">Couldn't save — {error}</p>}
+      <button className="primary big" onClick={next} disabled={busy || loadedFor !== space.id}>{isLast ? 'Finish' : 'Next space'}</button>
     </section>
   );
 }

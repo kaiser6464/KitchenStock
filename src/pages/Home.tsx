@@ -2,19 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ItemPhoto from '../components/ItemPhoto';
 import ItemRow from '../components/ItemRow';
+import LoadError from '../components/LoadError';
 import MealPlanWeek from '../components/MealPlanWeek';
 import { expiryRank, isUseSoon } from '../lib/dates';
 import { currentMealPlan, listItems, listLocations, moveItem } from '../lib/stock';
 import type { Item, Location, MealPlan } from '../lib/types';
 
-export default function Home({ today = new Date() }: { today?: Date }) {
+export default function Home(props: { today?: Date }) {
+  const [today] = useState(() => props.today ?? new Date());
+  const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [spaces, setSpaces] = useState<Location[]>([]);
   const [plan, setPlan] = useState<MealPlan | null | undefined>(undefined);
 
   const load = useCallback(async () => {
-    const [its, ls, p] = await Promise.all([listItems(), listLocations(), currentMealPlan(today)]);
-    setItems(its); setSpaces(ls); setPlan(p);
+    try {
+      const [its, ls, p] = await Promise.all([listItems(), listLocations(), currentMealPlan(today)]);
+      setItems(its); setSpaces(ls); setPlan(p); setError(null);
+    } catch (e) { setError((e as Error).message); }
   }, [today]);
   useEffect(() => { load(); }, [load]);
 
@@ -22,6 +27,7 @@ export default function Home({ today = new Date() }: { today?: Date }) {
   const soon = items.filter((i) => isUseSoon(i, today)).sort(expiryRank);
   const spaceName = (id: string | null) => spaces.find((s) => s.id === id)?.name ?? 'To put away';
 
+  if (error) return <LoadError error={error} onRetry={load} />;
   return (
     <section className="stack">
       <h1>Kitchen</h1>

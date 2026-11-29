@@ -62,3 +62,15 @@ test('markBinned and moveItem log events', async () => {
   expect(updates()).toEqual([{ status: 'binned' }, { location_id: 'loc2' }]);
   expect(events().map((e) => e.action)).toEqual(['binned', 'moved']);
 });
+
+import { saveLocation } from './stock';
+test('I1: renaming a space keeps its slug so stickers keep working', async () => {
+  await saveLocation({ id: 'l1', name: 'Big Fridge' });
+  const upd = calls.find((c) => c.table === 'locations' && c.op === 'update');
+  expect(upd?.payload).toEqual({ id: 'l1', name: 'Big Fridge' });
+});
+test('I1: new spaces get a slug', async () => {
+  await saveLocation({ name: 'Cereal Cupboard' });
+  const ins = calls.find((c) => c.table === 'locations' && c.op === 'insert');
+  expect(ins?.payload).toMatchObject({ name: 'Cereal Cupboard', slug: 'cereal-cupboard' });
+});
