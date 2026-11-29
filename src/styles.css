@@ -208,3 +208,11 @@ a.day { display: block; text-decoration: none; color: inherit; }
 .shop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--md-outline-variant); }
 .shop-row .check-line { font-size: 16px; font-weight: 400; flex: 1; }
 .shop-row.got .check-line span { text-decoration: line-through; color: var(--md-on-surface-variant); }
+.shop-row .tick { width: 24px; height: 24px; min-height: 24px; accent-color: var(--md-primary); flex: none; }
+.shop-name { flex: 1; background: transparent; justify-content: flex-start; flex-direction: column; align-items: flex-start; text-align: left; padding: 6px 4px; min-height: 48px; gap: 0; font-weight: 400; color: var(--md-on-surface); font-size: 16px; }
+.shop-row.got .shop-name > span:first-child { text-decoration: line-through; color: var(--md-on-surface-variant); }
+.shop-row .stepper .icon-btn { font-size: 20px; }
+.chip-on { background: var(--md-secondary-container) !important; color: var(--md-on-secondary-container) !important; border-color: transparent !important; }
+.essentials { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-meta { display: flex; gap: 8px; align-items: center; }
+.shop-qty { font-size: 13px; font-weight: 500; color: var(--md-primary); }

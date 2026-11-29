@@ -2,6 +2,10 @@
 export const WEB_VERSION: string = __APP_VERSION__;
 
 export const WHATS_NEW: Record<string, { icon: string; title: string; text: string }[]> = {
+  '1.4.0': [
+    { icon: 'shopping_cart', title: 'Better shopping list', text: 'Quantities with − / +, tap an item to edit or delete it, and adding something already on the list just bumps the amount.' },
+    { icon: 'add', title: 'Household essentials', text: 'Toilet roll, bin bags, washing-up liquid and more in one tap, kept in their own Household section.' },
+  ],
   '1.3.0': [
     { icon: 'restaurant', title: 'Edit the meal plan', text: 'Breakfast, lunch, dinner and snacks for both of you. Tap any meal to change it, or + Add to fill a gap.' },
     { icon: 'star', title: 'Favourite meals', text: 'Tap ☆ on a meal to save it, then “Pick from favourites” when planning another week.' },

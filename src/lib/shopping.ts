@@ -1,6 +1,20 @@
 import { supabase } from './supabase';
 
-export interface ShoppingItem { id: string; name: string; checked: boolean; added_by: string | null; created_at: string; checked_at: string | null }
+export type Section = 'food' | 'household';
+export interface ShoppingItem {
+  id: string; name: string; checked: boolean; quantity: number; unit: string | null; section: Section;
+  added_by: string | null; created_at: string; checked_at: string | null;
+}
+export interface NewShoppingItem { name: string; section: Section; quantity?: number; unit?: string | null }
+
+/** One-tap household essentials (Bethany's idea). */
+export const ESSENTIALS = [
+  'Toilet roll', 'Kitchen roll', 'Bin bags', 'Washing-up liquid', 'Dishwasher tablets', 'Laundry detergent',
+  'Fabric softener', 'Hand soap', 'Toothpaste', 'Shampoo', 'Shower gel', 'Deodorant', 'Cleaning spray',
+  'Bleach', 'Sponges', 'Cling film', 'Foil', 'Batteries', 'Tissues', 'Light bulbs',
+];
+const ESSENTIAL_SET = new Set(ESSENTIALS.map((e) => e.toLowerCase()));
+export const guessSection = (name: string): Section => (ESSENTIAL_SET.has(name.trim().toLowerCase()) ? 'household' : 'food');
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -11,11 +25,19 @@ export async function listShopping(): Promise<ShoppingItem[]> {
   return check(await supabase.from('shopping_items').select('*').order('created_at')) ?? [];
 }
 
-export async function addShopping(names: string[]): Promise<void> {
-  const rows = names.map((n) => n.trim()).filter(Boolean);
+export async function addShopping(items: NewShoppingItem[]): Promise<void> {
+  const rows = items.map((i) => ({ ...i, name: i.name.trim() })).filter((i) => i.name);
   if (!rows.length) return;
   const { data: u } = await supabase.auth.getUser();
-  check(await supabase.from('shopping_items').insert(rows.map((name) => ({ name, added_by: u.user?.email ?? null }))));
+  check(await supabase.from('shopping_items').insert(rows.map((r) => ({ ...r, added_by: u.user?.email ?? null }))));
+}
+
+export async function updateShopping(id: string, patch: Partial<Pick<ShoppingItem, 'name' | 'quantity' | 'unit' | 'section'>>): Promise<void> {
+  check(await supabase.from('shopping_items').update(patch).eq('id', id));
+}
+
+export async function deleteShopping(id: string): Promise<void> {
+  check(await supabase.from('shopping_items').delete().eq('id', id));
 }
 
 export async function setChecked(id: string, checked: boolean): Promise<void> {
