@@ -24,6 +24,11 @@ import grocery from '@material-symbols/svg-400/rounded/grocery.svg?raw';
 import homeFill from '@material-symbols/svg-400/rounded/home-fill.svg?raw';
 import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw';
 import restaurantmenuFill from '@material-symbols/svg-400/rounded/restaurant-fill.svg?raw';
+import closeI from '@material-symbols/svg-400/rounded/close.svg?raw';
+import scheduleI from '@material-symbols/svg-400/rounded/schedule.svg?raw';
+import lightbulbI from '@material-symbols/svg-400/rounded/lightbulb.svg?raw';
+import arrowBackI from '@material-symbols/svg-400/rounded/arrow_back.svg?raw';
+import arrowFwdI from '@material-symbols/svg-400/rounded/arrow_forward.svg?raw';
 import settingsFill from '@material-symbols/svg-400/rounded/settings-fill.svg?raw';
 
 import i_ac_unit from '@material-symbols/svg-400/rounded/ac_unit.svg?raw';
@@ -66,6 +71,11 @@ const ICONS: Record<string, string> = {
   check: checkI,
   error: errorI,
   download: download,
+  close: closeI,
+  schedule: scheduleI,
+  lightbulb: lightbulbI,
+  arrow_back: arrowBackI,
+  arrow_forward: arrowFwdI,
   receipt_long: receiptlong,
   ac_unit: i_ac_unit,
   bakery_dining: i_bakery_dining,
