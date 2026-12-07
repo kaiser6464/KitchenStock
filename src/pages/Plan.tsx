@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from '../components/Icon';
+import CookView from '../components/CookView';
 import LoadError from '../components/LoadError';
 import MealEditor from '../components/MealEditor';
 import { addDays, formatUk, toIso, useToday, weekStart } from '../lib/dates';
@@ -16,6 +17,7 @@ export default function Plan(props: { today?: Date }) {
   const [plan, setPlan] = useState<MealPlan | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [cooking, setCooking] = useState<(Editing & { meal: Meal }) | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -71,7 +73,7 @@ export default function Plan(props: { today?: Date }) {
                       <li key={s} className="slot">
                         <span className="slot-label">{SLOT_LABEL[s]}</span>
                         {m ? (
-                          <button className="slot-meal" aria-label={m.title} onClick={() => setEditing({ date: sel, who: key, slot: s, meal: m })}>
+                          <button className="slot-meal" aria-label={m.title} onClick={() => setCooking({ date: sel, who: key, slot: s, meal: m })}>
                             <span className="meal-title">{m.title}</span>
                             {(m.kcal != null || m.notes) && <span className="muted small">{[m.kcal != null ? `${m.kcal} kcal` : '', m.notes?.split('\n')[0] ?? ''].filter(Boolean).join(' · ')}</span>}
                           </button>
@@ -89,6 +91,15 @@ export default function Plan(props: { today?: Date }) {
           })}
           {plan?.notes && <p className="muted small">{plan.notes}</p>}
         </>
+      )}
+
+      {cooking && (
+        <CookView
+          meal={cooking.meal}
+          heading={`${SLOT_LABEL[cooking.slot]} · ${PEOPLE.find((p) => p.key === cooking.who)!.name} · ${formatUk(cooking.date)}`}
+          onEdit={() => { setEditing(cooking); setCooking(null); }}
+          onClose={() => setCooking(null)}
+        />
       )}
 
       {editing && (

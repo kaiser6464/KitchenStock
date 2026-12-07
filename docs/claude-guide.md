@@ -47,6 +47,20 @@ Phil: budget carnivore, ~1400–1500 kcal/day incl. snacks, no fish, varied. Bet
   "phil": {"breakfast": {"title": "…", "kcal": 430, "notes": "…"}, "lunch": {…}, "dinner": {…}, "snacks": {…}},
   "bethany": {"dinner": {"title": "…", "notes": "time + ingredients + method"}}}}
 ```
+Every meal (snacks and simple ones included) gets a prep guide in `notes`, in this layout so the app's cooking view can page through it:
+```
+10 min
+                      ← optional intro lines; a first line starting with a time shows as a chip
+You need:
+• 2 eggs
+• 2 rashers bacon
+
+Method:
+1. One action per step, short enough to read at the hob.
+2. …
+
+Optional tip after a blank line.
+```
 Edit one meal (safe while the app is in use): `select kitchen.set_meal('<week monday>', '<date>', 'phil'|'bethany', 'breakfast'|'lunch'|'dinner'|'snacks', '{"title": "…"}'::jsonb);` (null clears it).
 Whole week: `insert into kitchen.meal_plans (week_start, days, shopping_list, notes) values (…) on conflict (week_start) do update set days = excluded.days, shopping_list = excluded.shopping_list, notes = excluded.notes;`
 

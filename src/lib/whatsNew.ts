@@ -2,6 +2,9 @@
 export const WEB_VERSION: string = __APP_VERSION__;
 
 export const WHATS_NEW: Record<string, { icon: string; title: string; text: string }[]> = {
+  '1.5.0': [
+    { icon: 'restaurant_menu', title: 'Cooking view', text: 'Tap any meal to see what you need, tick things off, then follow it one step per page. Swipe or use Next, and the screen stays on while you cook. The pencil still edits the meal.' },
+  ],
   '1.4.0': [
     { icon: 'shopping_cart', title: 'Better shopping list', text: 'Quantities with − / +, tap an item to edit or delete it, and adding something already on the list just bumps the amount.' },
     { icon: 'add', title: 'Household essentials', text: 'Toilet roll, bin bags, washing-up liquid and more in one tap, kept in their own Household section.' },

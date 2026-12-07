@@ -25,4 +25,4 @@
 
 **Data:** Claude adds a prep guide in this format to every meal of the current week (snacks included), and `docs/claude-guide.md` asks for it on every future meal.
 
-**Release:** web + Android 1.5.0 with a What's new entry.
+**Release:** web 1.5.0 with a What's new entry. The Android app loads the web app, so it gets this without a new APK.

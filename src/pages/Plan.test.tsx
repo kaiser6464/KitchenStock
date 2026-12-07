@@ -46,9 +46,22 @@ test('Bethany can add her own breakfast', async () => {
   expect(mm.setMeal).toHaveBeenCalledWith('2026-11-30', '2026-11-30', 'bethany', 'breakfast', { title: 'Porridge with berries' });
 });
 
+test('tapping a meal opens the cooking view; closing it goes back to the plan', async () => {
+  r();
+  await userEvent.click(await screen.findByRole('button', { name: /pork scratchings/i }));
+  const cook = screen.getByRole('dialog', { name: 'Pork scratchings' });
+  expect(within(cook).getByText(/snacks · phil/i)).toBeInTheDocument();
+  await userEvent.click(within(cook).getByRole('button', { name: /close/i }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
 test('editing an existing meal, clearing it, and starring it as a favourite', async () => {
   r();
   await userEvent.click(await screen.findByRole('button', { name: /creamy spinach & tomato gnocchi/i }));
+  const cook = screen.getByRole('dialog', { name: 'Creamy spinach & tomato gnocchi' });
+  expect(within(cook).getByRole('checkbox', { name: 'gnocchi' })).toBeInTheDocument();
+  await userEvent.click(within(cook).getByRole('button', { name: /edit meal/i }));
+  expect(screen.queryByRole('dialog', { name: 'Creamy spinach & tomato gnocchi' })).not.toBeInTheDocument();
   const sheet = screen.getByRole('dialog', { name: /dinner · bethany/i });
   expect(within(sheet).getByLabelText(/notes/i)).toHaveValue('15 min\n\nYou need:\n• gnocchi');
   await userEvent.click(within(sheet).getByRole('button', { name: /add to favourites/i }));
