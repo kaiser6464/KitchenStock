@@ -56,7 +56,8 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
   }, [onClose]);
 
   const time = r.intro.length ? TIME.exec(r.intro[0]) : null;
-  const intro = time ? [time[2], ...r.intro.slice(1)].filter(Boolean) : r.intro;
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const intro = (time ? [time[2], ...r.intro.slice(1)] : r.intro).filter(Boolean).map(cap);
   const empty = !r.intro.length && !r.ingredients.length && !r.steps.length && !r.tips.length;
 
   return (

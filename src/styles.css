@@ -228,8 +228,8 @@ a.day { display: block; text-decoration: none; color: inherit; }
 .cook-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 8px; background: var(--md-secondary-container, var(--md-surface-high)); font-weight: 500; }
 .cook-body h2 { font-size: 1rem; margin: 20px 0 8px; color: var(--md-on-surface-variant); }
 .cook-need { list-style: none; padding: 0; margin: 0; }
-.cook-need label { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 1.1rem; border-bottom: 1px solid var(--md-outline-variant); }
-.cook-need input { width: 24px; height: 24px; accent-color: var(--md-primary); flex: none; }
+.cook-need label { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; font-size: 1.1rem; font-weight: 400; letter-spacing: 0; color: var(--md-on-surface); border-bottom: 1px solid var(--md-outline-variant); }
+.cook-need input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; border: none; accent-color: var(--md-primary); flex: none; }
 .cook-need input:checked + span { color: var(--md-on-surface-variant); text-decoration: line-through; }
 .cook-tip { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .cook-step-n { font-size: .95rem; font-weight: 600; color: var(--md-primary); margin: 8px 0 12px; }
