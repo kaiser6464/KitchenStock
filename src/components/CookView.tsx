@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseRecipe } from '../lib/recipe';
+import { findTimes, formatLeft } from '../lib/timers';
+import { timerName, useStepTimers } from './useStepTimers';
 import type { Meal } from '../lib/types';
 import Icon from './Icon';
 
@@ -44,16 +46,19 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
   const [page, setPage] = useState(0); // 0 = ingredients & prep, 1..n = steps
   const [ticked, setTicked] = useState<Set<number>>(new Set());
   const start = useRef<{ x: number; y: number } | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const tm = useStepTimers(meal.title);
   useScreenOn();
+  const tryClose = () => (tm.timers.length ? setConfirmClose(true) : onClose());
 
   const last = r.steps.length;
   const go = (p: number) => setPage(Math.max(0, Math.min(last, p)));
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') tryClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  });
 
   const time = r.intro.length ? TIME.exec(r.intro[0]) : null;
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -72,7 +77,7 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
       }}
     >
       <div className="cook-top">
-        <button className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+        <button className="icon-btn" aria-label="Close" onClick={tryClose}><Icon name="close" /></button>
         <span className="muted small">{heading}</span>
         <button className="icon-btn" aria-label="Edit meal" onClick={onEdit}><Icon name="edit" /></button>
       </div>
@@ -112,10 +117,48 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
           <>
             <p className="cook-step-n">Step {page} of {last}</p>
             <p className="cook-step">{r.steps[page - 1]}</p>
+            <div className="cook-step-timers">
+              {findTimes(r.steps[page - 1]).map((f, i) => (
+                <button key={i} className="tonal" aria-label={`Start ${f.label} timer`} onClick={() => tm.start(page, f)}>
+                  <Icon name="timer" /> {f.label}
+                </button>
+              ))}
+            </div>
+            {tm.push === 'off' && <p className="muted small">Allow notifications for Kitchen Stock in your phone's settings to hear timers when the phone is locked.</p>}
           </>
         )}
       </div>
 
+      {tm.timers.length > 0 && (
+        <section className="cook-timers" aria-label="Timers">
+          {tm.timers.map((t) => (
+            <div key={t.id} className={`cook-timer${t.ringing ? ' ringing' : ''}`}>
+              <button className="cook-timer-main" aria-label={timerName(t)} onClick={() => setPage(t.step)}>
+                <span className="small">{timerName(t)}</span>
+                <b>{t.ringing ? "Time's up" : formatLeft(t.endsAt - tm.now)}</b>
+              </button>
+              {t.ringing ? (
+                <div className="cook-timer-actions">
+                  {t.perSide && t.side === 1 && <button className="primary" onClick={() => tm.turnOver(t)}>Turn over</button>}
+                  <button onClick={() => tm.addTime(t.id, 60)}>+1 min</button>
+                  <button onClick={() => tm.addTime(t.id, 300)}>+5 min</button>
+                  <button className="primary" onClick={() => tm.stop(t.id)}>Stop</button>
+                </div>
+              ) : (
+                <button className="icon-btn" aria-label={`Cancel ${timerName(t)}`} onClick={() => tm.stop(t.id)}><Icon name="close" /></button>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {confirmClose ? (
+        <div className="cook-nav cook-confirm">
+          <span>Stop {tm.timers.length === 1 ? 'the running timer' : `${tm.timers.length} running timers`} and close?</span>
+          <button onClick={() => setConfirmClose(false)}>Keep cooking</button>
+          <button className="danger" onClick={() => { tm.stopAll(); onClose(); }}>Stop and close</button>
+        </div>
+      ) : (
       <div className="cook-nav">
         {page === 0 ? (
           last > 0
@@ -130,6 +173,7 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

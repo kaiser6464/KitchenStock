@@ -24,6 +24,7 @@ import grocery from '@material-symbols/svg-400/rounded/grocery.svg?raw';
 import homeFill from '@material-symbols/svg-400/rounded/home-fill.svg?raw';
 import kitchenFill from '@material-symbols/svg-400/rounded/kitchen-fill.svg?raw';
 import restaurantmenuFill from '@material-symbols/svg-400/rounded/restaurant-fill.svg?raw';
+import timerI from '@material-symbols/svg-400/rounded/timer.svg?raw';
 import closeI from '@material-symbols/svg-400/rounded/close.svg?raw';
 import scheduleI from '@material-symbols/svg-400/rounded/schedule.svg?raw';
 import lightbulbI from '@material-symbols/svg-400/rounded/lightbulb.svg?raw';
@@ -72,6 +73,7 @@ const ICONS: Record<string, string> = {
   error: errorI,
   download: download,
   close: closeI,
+  timer: timerI,
   schedule: scheduleI,
   lightbulb: lightbulbI,
   arrow_back: arrowBackI,

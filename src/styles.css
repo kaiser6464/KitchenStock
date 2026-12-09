@@ -236,3 +236,16 @@ a.day { display: block; text-decoration: none; color: inherit; }
 .cook-step { font-size: 1.6rem; line-height: 1.45; margin: 0; }
 .cook-nav { display: flex; gap: 12px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .cook-nav button { flex: 1; min-height: 56px; font-size: 1.05rem; }
+.cook-step-timers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.cook-step-timers .tonal { min-height: 48px; padding: 0 20px; font-size: 1.05rem; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.cook-timers { display: flex; flex-direction: column; gap: 6px; padding: 0 16px; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.cook-timer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 4px; border-radius: 16px; background: var(--md-surface-high); }
+.cook-timer-main { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: transparent; box-shadow: none; text-align: left; min-height: 44px; }
+.cook-timer-main b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.cook-timer-actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; justify-content: flex-end; }
+.cook-timer-actions button { min-height: 44px; }
+.cook-timer.ringing { background: var(--md-error-container, #ffdad6); color: var(--md-on-error-container, #410002); animation: cook-flash 1s steps(2, start) infinite; }
+@keyframes cook-flash { 50% { background: var(--md-primary-container); color: var(--md-on-primary-container); } }
+@media (prefers-reduced-motion: reduce) { .cook-timer.ringing { animation: none; } }
+.cook-confirm { flex-wrap: wrap; align-items: center; }
+.cook-confirm span { width: 100%; text-align: center; font-weight: 500; }
