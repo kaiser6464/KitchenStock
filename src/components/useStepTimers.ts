@@ -6,6 +6,8 @@ export interface StepTimer {
   id: string;
   /** Step number (1-based), so the bar can jump back to it. */
   step: number;
+  /** Which of the step's times this is (a step can have two). */
+  slot: number;
   label: string;
   seconds: number;
   perSide: boolean;
@@ -94,10 +96,10 @@ export function useStepTimers(mealTitle: string) {
 
   const dropFromServer = useCallback((id: string) => { void cancelTimer(id).catch(() => {}); }, []);
 
-  const start = useCallback((step: number, f: FoundTime) => {
+  const start = useCallback((step: number, slot: number, f: FoundTime) => {
     beeper.current.unlock();
     const n = Date.now();
-    const t: StepTimer = { id: newId(), step, label: f.label, seconds: f.seconds, perSide: f.perSide, side: 1, endsAt: n + f.seconds * 1000, ringing: false };
+    const t: StepTimer = { id: newId(), step, slot, label: f.label, seconds: f.seconds, perSide: f.perSide, side: 1, endsAt: n + f.seconds * 1000, ringing: false };
     setNow(n);
     setTimers((ts) => [...ts, t]);
     sendToServer(t);

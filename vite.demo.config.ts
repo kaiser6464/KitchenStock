@@ -13,6 +13,6 @@ export default defineConfig({
     { find: /^.*\/lib\/shopping$/, replacement: d('./demo/shopping.ts') },
     { find: 'virtual:pwa-register/react', replacement: d('./src/test/mocks/pwa-register-react.ts') },
   ] },
-  define: { __APP_VERSION__: '"1.3.0"', 'import.meta.env.VITE_SUPABASE_URL': '"http://localhost"', 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': '"x"' },
+  define: { __APP_VERSION__: '"1.6.0"', 'import.meta.env.VITE_SUPABASE_URL': '"http://localhost"', 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': '"x"' },
   build: { outDir: 'demo-dist' },
 });

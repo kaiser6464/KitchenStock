@@ -123,3 +123,12 @@ test('timers work even when notifications are refused', async () => {
   expect(within(bar()).getByText('5:00')).toBeInTheDocument();
   expect(within(d).getByText(/allow notifications/i)).toBeInTheDocument();
 });
+
+test("a step's timer button shows the time left instead of starting it twice", async () => {
+  const d = open();
+  fireEvent.click(within(d).getByRole('button', { name: /start 5 min timer/i }));
+  await act(async () => {});
+  tick(30_000);
+  expect(within(d).queryByRole('button', { name: /start 5 min timer/i })).not.toBeInTheDocument();
+  expect(within(d).getByRole('button', { name: /5 min timer running, 4:30 left/i })).toBeDisabled();
+});

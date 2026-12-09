@@ -249,3 +249,4 @@ a.day { display: block; text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .cook-timer.ringing { animation: none; } }
 .cook-confirm { flex-wrap: wrap; align-items: center; }
 .cook-confirm span { width: 100%; text-align: center; font-weight: 500; }
+.cook-step-timers .tonal:disabled { opacity: 1; font-variant-numeric: tabular-nums; }

@@ -118,11 +118,19 @@ export default function CookView({ meal, heading, onEdit, onClose }: Props) {
             <p className="cook-step-n">Step {page} of {last}</p>
             <p className="cook-step">{r.steps[page - 1]}</p>
             <div className="cook-step-timers">
-              {findTimes(r.steps[page - 1]).map((f, i) => (
-                <button key={i} className="tonal" aria-label={`Start ${f.label} timer`} onClick={() => tm.start(page, f)}>
-                  <Icon name="timer" /> {f.label}
-                </button>
-              ))}
+              {findTimes(r.steps[page - 1]).map((f, i) => {
+                const on = tm.timers.find((t) => t.step === page && t.slot === i);
+                const left = on ? (on.ringing ? "time's up" : formatLeft(on.endsAt - tm.now)) : '';
+                return on ? (
+                  <button key={i} className="tonal" disabled aria-label={`${f.label} timer running, ${left} left`}>
+                    <Icon name="timer" /> {left}
+                  </button>
+                ) : (
+                  <button key={i} className="tonal" aria-label={`Start ${f.label} timer`} onClick={() => tm.start(page, i, f)}>
+                    <Icon name="timer" /> {f.label}
+                  </button>
+                );
+              })}
             </div>
             {tm.push === 'off' && <p className="muted small">Allow notifications for Kitchen Stock in your phone's settings to hear timers when the phone is locked.</p>}
           </>
