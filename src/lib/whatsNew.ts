@@ -2,6 +2,10 @@
 export const WEB_VERSION: string = __APP_VERSION__;
 
 export const WHATS_NEW: Record<string, { icon: string; title: string; text: string }[]> = {
+  '1.6.0': [
+    { icon: 'timer', title: 'Timers on recipe steps', text: 'Tap the time on a step to start a timer. Timers keep running while you move on, ring with a beep and buzz, and offer +1 min, +5 min or Turn over.' },
+    { icon: 'download', title: 'Rings when the phone is locked', text: 'Allow notifications when you start your first timer and it will ring even if you switch apps. Update the Android app when it asks, so this works there too.' },
+  ],
   '1.5.0': [
     { icon: 'restaurant_menu', title: 'Cooking view', text: 'Tap any meal to see what you need, tick things off, then follow it one step per page. Swipe or use Next, and the screen stays on while you cook. The pencil still edits the meal.' },
   ],

@@ -61,6 +61,7 @@ Method:
 
 Optional tip after a blank line.
 ```
+Write cooking times in steps as `N min`, `N–M min`, `N sec`, `N hr` or `N min a side`: the app turns each into a timer button (a range starts at the lower number).
 Edit one meal (safe while the app is in use): `select kitchen.set_meal('<week monday>', '<date>', 'phil'|'bethany', 'breakfast'|'lunch'|'dinner'|'snacks', '{"title": "…"}'::jsonb);` (null clears it).
 Whole week: `insert into kitchen.meal_plans (week_start, days, shopping_list, notes) values (…) on conflict (week_start) do update set days = excluded.days, shopping_list = excluded.shopping_list, notes = excluded.notes;`
 
