@@ -12,7 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'], importScripts: ['push-sw.js'] },
       manifest: {
         name: 'Kitchen Stock',
         short_name: 'Kitchen',

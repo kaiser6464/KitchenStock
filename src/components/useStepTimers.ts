@@ -68,6 +68,8 @@ export function useStepTimers(mealTitle: string) {
       setTimers((ts) => {
         if (!ts.some((t) => !t.ringing && t.endsAt <= n)) return ts;
         beeper.current.beep(); buzz();
+        // On screen, the app rings itself: no need for the phone notification as well.
+        if (document.visibilityState === 'visible') ts.forEach((t) => { if (!t.ringing && t.endsAt <= n) void cancelTimer(t.id).catch(() => {}); });
         return ts.map((t) => (!t.ringing && t.endsAt <= n ? { ...t, ringing: true } : t));
       });
     }, 250);
